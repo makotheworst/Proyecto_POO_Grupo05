@@ -20,6 +20,7 @@ import clases.Pedido;
 import clases.ServicioAcabado;
 import clases.Tela;
 import java.time.LocalDate;
+import clases.EstadoPedido;
 
 /**
  *
@@ -142,7 +143,7 @@ public class GestionPedido {
         p10.agregarDetalle(new DetallePedido(poloBasico, jerseyBlanco, "M", 50));
         avanzarHasta(p10, "CONFIRMADO", carla, null, hoy.minusDays(12));
         p10.setAdelantoDevuelto(true);
-        p10.cambiarEstado("CANCELADO", carla.getNombreCompleto(),
+        p10.cambiarEstado(EstadoPedido.CANCELADO, carla.getNombreCompleto(),
                 "Cancelado antes del corte: se devuelve el adelanto. Motivo: el cliente cambio de diseño",
                 hoy.minusDays(10));
     }
@@ -167,13 +168,13 @@ public class GestionPedido {
                 LocalDate dia = inicio.plusDays(i + 1);
                 if (etapa.equalsIgnoreCase("CONFIRMADO")) {
                     p.setAdelanto(Math.round(p.adelantoRequerido() * 100) / 100.0);
-                    p.cambiarEstado(etapa, ejecutivo.getNombreCompleto(), "Adelanto pagado", dia);
+                    p.cambiarEstado(EstadoPedido.valueOf(etapa), ejecutivo.getNombreCompleto(), "Adelanto pagado", dia);
                 } else {
                     if (etapa.equalsIgnoreCase("EN_CORTE")) {
                         p.setJefeProduccion(jefe);
                         p.setMaterialDescontado(true);
                     }
-                    p.cambiarEstado(etapa, jefe.getNombreCompleto(), "Avance de produccion", dia);
+                    p.cambiarEstado(EstadoPedido.valueOf(etapa), jefe.getNombreCompleto(), "Avance de produccion", dia);
                 }
                 if (etapa.equalsIgnoreCase(destino)) {
                     return;
@@ -186,7 +187,7 @@ public class GestionPedido {
         agregarComprobante(c);
         p.setComprobante(c);
         p.setFechaDespacho(c.getFecha());
-        p.cambiarEstado("ENTREGADO", ejecutivo.getNombreCompleto(),
+        p.cambiarEstado(EstadoPedido.ENTREGADO, ejecutivo.getNombreCompleto(),
                 c.getTipo() + " " + c.getNumeroCompleto(), c.getFecha());
     }
 
@@ -348,7 +349,7 @@ public class GestionPedido {
         int prendas = 0;
         for (int i = 0; i < totalPedidos; i++) {
             Pedido p = pedidos[i];
-            if (p != excluir && !p.estaCerrado() && !p.getEstado().equalsIgnoreCase("LISTO_DESPACHO")
+            if (p != excluir && !p.estaCerrado() && !p.getEstado().equals(EstadoPedido.LISTO_DESPACHO)
                     && !p.getFechaEntrega().isAfter(hasta)) {
                 prendas += p.totalPrendas();
             }
@@ -381,7 +382,7 @@ public class GestionPedido {
     // Confirmacion: el Ejecutivo registra el adelanto del 50%
     public void confirmar(Pedido p, double monto, Empleado usuario) {
         p.setAdelanto(monto);
-        p.cambiarEstado("CONFIRMADO", usuario.getNombreCompleto(),
+        p.cambiarEstado(EstadoPedido.CONFIRMADO, usuario.getNombreCompleto(),
                 "Adelanto pagado: " + "S/ " + Math.round(monto * 100) / 100.0);
     }
 
@@ -424,26 +425,26 @@ public class GestionPedido {
         }
         p.setMaterialDescontado(true);
         p.setJefeProduccion(jefe);
-        p.cambiarEstado("EN_CORTE", jefe.getNombreCompleto(),
+        p.cambiarEstado(EstadoPedido.EN_CORTE, jefe.getNombreCompleto(),
                 "Tela e insumos descontados del inventario");
         return true;
     }
 
     public void iniciarConfeccion(Pedido p, JefeProduccion jefe) {
-        p.cambiarEstado("EN_CONFECCION", jefe.getNombreCompleto(), "Inicio de confeccion");
+        p.cambiarEstado(EstadoPedido.EN_CONFECCION, jefe.getNombreCompleto(), "Inicio de confeccion");
     }
 
     // Si el pedido tiene estampado o bordado pasa a acabado, si no a control de calidad
     public void terminarConfeccion(Pedido p, JefeProduccion jefe) {
         if (p.incluyeAcabado()) {
-            p.cambiarEstado("EN_ACABADO", jefe.getNombreCompleto(), "Pasa a estampado / bordado");
+            p.cambiarEstado(EstadoPedido.EN_ACABADO, jefe.getNombreCompleto(), "Pasa a estampado / bordado");
         } else {
-            p.cambiarEstado("CONTROL_CALIDAD", jefe.getNombreCompleto(), "Confeccion terminada");
+            p.cambiarEstado(EstadoPedido.CONTROL_CALIDAD, jefe.getNombreCompleto(), "Confeccion terminada");
         }
     }
 
     public void terminarAcabado(Pedido p, JefeProduccion jefe) {
-        p.cambiarEstado("CONTROL_CALIDAD", jefe.getNombreCompleto(), "Acabado terminado");
+        p.cambiarEstado(EstadoPedido.CONTROL_CALIDAD, jefe.getNombreCompleto(), "Acabado terminado");
     }
 
     // Control de calidad: recibe las defectuosas de cada linea (primero los
@@ -469,7 +470,7 @@ public class GestionPedido {
             totalDefectuosas += defectuosas[i];
         }
         if (totalDefectuosas == 0) {
-            p.cambiarEstado("LISTO_DESPACHO", jefe.getNombreCompleto(),
+            p.cambiarEstado(EstadoPedido.LISTO_DESPACHO, jefe.getNombreCompleto(),
                     "Control de calidad aprobado: todas las prendas conformes");
         } else {
             for (int i = 0; i < p.getTotalDetalles(); i++) {
@@ -478,7 +479,7 @@ public class GestionPedido {
             for (int i = 0; i < p.getTotalPaquetes(); i++) {
                 p.getPaquetes()[i].aprobarReproceso();
             }
-            p.cambiarEstado("EN_CONFECCION", jefe.getNombreCompleto(),
+            p.cambiarEstado(EstadoPedido.EN_CONFECCION, jefe.getNombreCompleto(),
                     totalDefectuosas + " prendas defectuosas vuelven a confeccion (por talla:" + resumen + ")");
         }
     }
@@ -498,7 +499,7 @@ public class GestionPedido {
         agregarComprobante(c);
         p.setComprobante(c);
         p.setFechaDespacho(hoy);
-        p.cambiarEstado("ENTREGADO", usuario.getNombreCompleto(),
+        p.cambiarEstado(EstadoPedido.ENTREGADO, usuario.getNombreCompleto(),
                 c.getTipo() + " " + c.getNumeroCompleto() + " - saldo cobrado " + "S/ " + Math.round(c.getSaldo() * 100) / 100.0);
         return c;
     }
@@ -521,7 +522,7 @@ public class GestionPedido {
         if (!motivo.trim().equalsIgnoreCase("")) {
             resultado = resultado + " Motivo: " + motivo.trim();
         }
-        p.cambiarEstado("CANCELADO", usuario.getNombreCompleto(), resultado);
+        p.cambiarEstado(EstadoPedido.CANCELADO, usuario.getNombreCompleto(), resultado);
         return resultado;
     }
 
@@ -542,7 +543,7 @@ public class GestionPedido {
         int cantidad = 0;
         for (int i = 0; i < totalPedidos; i++) {
             for (int j = 0; j < estados.length; j++) {
-                if (pedidos[i].getEstado().equalsIgnoreCase(estados[j])) {
+                if (pedidos[i].getEstado().name().equalsIgnoreCase(estados[j])) {
                     cantidad++;
                 }
             }
@@ -551,7 +552,7 @@ public class GestionPedido {
         int contador = 0;
         for (int i = 0; i < totalPedidos; i++) {
             for (int j = 0; j < estados.length; j++) {
-                if (pedidos[i].getEstado().equalsIgnoreCase(estados[j])) {
+                if (pedidos[i].getEstado().name().equalsIgnoreCase(estados[j])) {
                     resultado[contador] = pedidos[i];
                     contador++;
                 }

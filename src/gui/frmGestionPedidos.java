@@ -10,6 +10,7 @@ import clases.Pedido;
 import gestion.GestionPedido;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import clases.EstadoPedido;
 
 /**
  *
@@ -65,7 +66,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         int cantidad = 0;
         for (int i = 0; i < gestionPedido.obtenerTotalPedidos(); i++) {
             Pedido p = gestionPedido.obtenerPedidos()[i];
-            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equalsIgnoreCase(filtro)) {
+            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equals(filtro)) {
                 cantidad++;
             }
         }
@@ -73,7 +74,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         int j = 0;
         for (int i = gestionPedido.obtenerTotalPedidos() - 1; i >= 0; i--) {
             Pedido p = gestionPedido.obtenerPedidos()[i];
-            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equalsIgnoreCase(filtro)) {
+            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equals(filtro)) {
                 pedidosTabla[j] = p;
                 j++;
             }
@@ -486,7 +487,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         if (p == null) {
             return;
         }
-        if (!p.getEstado().equalsIgnoreCase("REGISTRADO")) {
+        if (!p.getEstado().equals(EstadoPedido.REGISTRADO)) {
             JOptionPane.showMessageDialog(this, "Solo se confirman pedidos en estado REGISTRADO. El pedido N° "
                     + p.getNumero() + " esta " + p.getEstado(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -545,7 +546,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         if (p == null) {
             return;
         }
-        if (!p.getEstado().equalsIgnoreCase("LISTO_DESPACHO")) {
+        if (!p.getEstado().equals(EstadoPedido.LISTO_DESPACHO)) {
             JOptionPane.showMessageDialog(this, "Solo se despachan pedidos LISTO_DESPACHO. El pedido N° "
                     + p.getNumero() + " esta " + p.getEstado(), "Error", JOptionPane.ERROR_MESSAGE);
             return;

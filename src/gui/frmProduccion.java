@@ -12,6 +12,7 @@ import gestion.GestionPedido;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import clases.EstadoPedido;
 
 /**
  *
@@ -89,7 +90,7 @@ public class frmProduccion extends javax.swing.JFrame {
     void listarCalidad(Pedido p) {
         modeloCalidad.setNumRows(0);
         pedidoCalidad = null;
-        if (p == null || !p.getEstado().equalsIgnoreCase("CONTROL_CALIDAD")) {
+        if (p == null || !p.getEstado().equals(EstadoPedido.CONTROL_CALIDAD)) {
             return;
         }
         pedidoCalidad = p;
@@ -117,7 +118,7 @@ public class frmProduccion extends javax.swing.JFrame {
 
     // Revisa que el pedido este en el estado que pide el boton
     boolean estaEn(Pedido p, String esperado, String accion) {
-        if (!p.getEstado().equalsIgnoreCase(esperado)) {
+        if (!p.getEstado().equals(esperado)) {
             JOptionPane.showMessageDialog(this, "No se puede " + accion + ": el pedido N° " + p.getNumero()
                     + " esta en " + p.getEstado() + " y debe estar en " + esperado, "Error", JOptionPane.ERROR_MESSAGE);
             return false;
@@ -476,7 +477,7 @@ public class frmProduccion extends javax.swing.JFrame {
         }
         Pedido p = pedidoCalidad;
         gestionPedido.registrarControlCalidad(p, defectuosas, jefe);
-        if (p.getEstado().equalsIgnoreCase("LISTO_DESPACHO")) {
+        if (p.getEstado().equals(EstadoPedido.LISTO_DESPACHO)) {
             despuesDe(p, "Todas las prendas fueron aprobadas: el pedido esta Listo para Despacho.");
         } else {
             despuesDe(p, "Se registraron prendas defectuosas. El pedido vuelve a confeccion para reprocesarlas.");

@@ -7,6 +7,7 @@ package gestion;
 import java.time.LocalDate;
 import clases.DetallePedido;
 import clases.Empleado;
+import clases.EstadoPedido;
 import clases.Insumo;
 import clases.ItemPaquete;
 import clases.ModeloPrenda;
@@ -48,7 +49,7 @@ public class GestionReporte {
         Pedido[] lista = gestionPedido.obtenerPedidos();
         for (int i = 0; i < gestionPedido.obtenerTotalPedidos(); i++) {
             Pedido p = lista[i];
-            if (!p.getEstado().equalsIgnoreCase("CANCELADO") && !p.getFecha().isBefore(desde) && !p.getFecha().isAfter(hasta)) {
+            if (!p.getEstado().equals(EstadoPedido.CANCELADO) && !p.getFecha().isBefore(desde) && !p.getFecha().isAfter(hasta)) {
                 int lineas = p.getTotalDetalles();
                 for (int j = 0; j < lineas + contarPrendasPaquetes(p); j++) {
                     ModeloPrenda m;
@@ -131,7 +132,7 @@ public class GestionReporte {
         int tPrendas = 0, tDef = 0;
         for (int i = 0; i < gestionPedido.obtenerTotalPedidos(); i++) {
             Pedido p = lista[i];
-            if (!p.getEstado().equalsIgnoreCase("CANCELADO")) {
+            if (!p.getEstado().equals(EstadoPedido.CANCELADO)) {
                 double base = p.consumoBaseTotal();
                 double merma = base * 0.05;
                 int def = p.totalDefectuosas();
@@ -191,7 +192,7 @@ public class GestionReporte {
                 double monto = 0;
                 Pedido[] ps = gestionPedido.obtenerPedidos();
                 for (int j = 0; j < gestionPedido.obtenerTotalPedidos(); j++) {
-                    if (ps[j].getEjecutivo() == lista[i] && !ps[j].getEstado().equalsIgnoreCase("CANCELADO")) {
+                    if (ps[j].getEjecutivo() == lista[i] && !ps[j].getEstado().equals(EstadoPedido.CANCELADO)) {
                         ped++;
                         pren += ps[j].totalPrendas();
                         monto += ps[j].calcularTotal();
@@ -218,7 +219,7 @@ public class GestionReporte {
                 int ent = 0, aTiempo = 0;
                 Pedido[] ps = gestionPedido.obtenerPedidos();
                 for (int j = 0; j < gestionPedido.obtenerTotalPedidos(); j++) {
-                    if (ps[j].getJefeProduccion() == lista[i] && ps[j].getEstado().equalsIgnoreCase("ENTREGADO")) {
+                    if (ps[j].getJefeProduccion() == lista[i] && ps[j].getEstado().equals(EstadoPedido.ENTREGADO)) {
                         ent++;
                         if (ps[j].entregadoATiempo()) {
                             aTiempo++;
@@ -247,7 +248,7 @@ public class GestionReporte {
         Pedido[] ps = gestionPedido.obtenerPedidos();
         for (int i = 0; i < gestionPedido.obtenerTotalPedidos(); i++) {
             Pedido p = ps[i];
-            if (p.getEstado().equalsIgnoreCase("ENTREGADO") && !p.getFechaDespacho().isBefore(desde) && !p.getFechaDespacho().isAfter(hasta)) {
+            if (p.getEstado().equals(EstadoPedido.ENTREGADO) && !p.getFechaDespacho().isBefore(desde) && !p.getFechaDespacho().isAfter(hasta)) {
                 // El descuento del cliente se reparte en proporcion al subtotal de cada linea
                 double factor = 1;
                 if (p.subtotalPrendas() > 0) {
