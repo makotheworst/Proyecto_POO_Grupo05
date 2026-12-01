@@ -6,17 +6,14 @@ package gui;
 
 import clases.Comprobante;
 import clases.Empleado;
-import clases.EstadoPedido;
 import clases.Pedido;
 import gestion.GestionPedido;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Fechas;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Marcelo Milla
  */
 // Confirmacion con adelanto, cancelacion, facturacion y despacho de pedidos (RF06, RF07).
 // Solo Ejecutivo de Ventas.
@@ -68,7 +65,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         int cantidad = 0;
         for (int i = 0; i < gestionPedido.obtenerTotalPedidos(); i++) {
             Pedido p = gestionPedido.obtenerPedidos()[i];
-            if (filtro.equals("Todos") || p.getEstado().toString().equals(filtro)) {
+            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equalsIgnoreCase(filtro)) {
                 cantidad++;
             }
         }
@@ -76,7 +73,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         int j = 0;
         for (int i = gestionPedido.obtenerTotalPedidos() - 1; i >= 0; i--) {
             Pedido p = gestionPedido.obtenerPedidos()[i];
-            if (filtro.equals("Todos") || p.getEstado().toString().equals(filtro)) {
+            if (filtro.equalsIgnoreCase("Todos") || p.getEstado().equalsIgnoreCase(filtro)) {
                 pedidosTabla[j] = p;
                 j++;
             }
@@ -87,15 +84,15 @@ public class frmGestionPedidos extends javax.swing.JFrame {
             Pedido p = pedidosTabla[i];
             Object[] fila = {
                 p.getNumero(),
-                Fechas.mostrar(p.getFecha()),
+                "" + p.getFecha(),
                 p.getCliente().getNombre(),
                 p.getCliente().getTipo(),
                 p.totalPrendas(),
-                Fechas.mostrar(p.getFechaEntrega()),
+                "" + p.getFechaEntrega(),
                 p.getEstado(),
-                Validador.dinero(p.calcularTotal()),
-                Validador.dinero(p.getAdelanto()),
-                Validador.dinero(p.saldo())
+                "S/ " + Math.round(p.calcularTotal() * 100) / 100.0,
+                "S/ " + Math.round(p.getAdelanto() * 100) / 100.0,
+                "S/ " + Math.round(p.saldo() * 100) / 100.0
             };
             modelo.addRow(fila);
         }
@@ -113,18 +110,22 @@ public class frmGestionPedidos extends javax.swing.JFrame {
 
     // La factura pide RUC y razon social; la boleta no
     void habilitarFactura() {
-        boolean factura = cboComprobante.getSelectedItem().toString().equals("Factura");
+        boolean factura = cboComprobante.getSelectedItem().toString().equalsIgnoreCase("Factura");
         txtRuc.setEnabled(factura);
         txtRazon.setEnabled(factura);
     }
 
     void mostrarComprobante(Comprobante c) {
-        javax.swing.JTextArea area = new javax.swing.JTextArea(c.emitir());
-        area.setFont(new java.awt.Font("Monospaced", 0, 12));
-        area.setEditable(false);
-        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(area);
-        scroll.setPreferredSize(new java.awt.Dimension(560, 460));
-        JOptionPane.showMessageDialog(this, scroll, c.getTipo() + " " + c.getNumeroCompleto(), JOptionPane.PLAIN_MESSAGE);
+        //el detalle completo se imprime en la consola
+        c.emitir();
+        JOptionPane.showMessageDialog(this, c.getTipo() + " " + c.getNumeroCompleto()
+                + "\nPedido N° " + c.getPedido().getNumero()
+                + "\nSubtotal: S/ " + Math.round(c.calcularSubtotal() * 100) / 100.0
+                + "\nIGV 18%: S/ " + Math.round(c.calcularIGV() * 100) / 100.0
+                + "\nTotal: S/ " + Math.round(c.calcularTotal() * 100) / 100.0
+                + "\nAdelanto: S/ " + Math.round(c.getAdelanto() * 100) / 100.0
+                + "\nSaldo a pagar: S/ " + Math.round(c.getSaldo() * 100) / 100.0
+                + "\n\n(El detalle del comprobante se imprimio en la consola)");
     }
 
     // Vuelve a listar y deja marcado el mismo pedido
@@ -139,13 +140,20 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         }
     }
 
+    double leerDecimal(String texto) {
+        try {
+            return Double.parseDouble(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         lblFiltro = new javax.swing.JLabel();
         cboFiltro = new javax.swing.JComboBox<>();
         btnActualizar = new javax.swing.JButton();
@@ -156,7 +164,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         pnlAcciones = new javax.swing.JPanel();
         btnConfirmar = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
-        lblAyudaCancelar = new javax.swing.JLabel();
         pnlFactura = new javax.swing.JPanel();
         lblComprobante = new javax.swing.JLabel();
         cboComprobante = new javax.swing.JComboBox<>();
@@ -177,10 +184,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Pedidos, Cobros y Despacho");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Confirmar con adelanto del 50%, cancelar, emitir Boleta o Factura y despachar");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -189,20 +192,12 @@ public class frmGestionPedidos extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -250,10 +245,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
             }
         });
 
-        lblAyudaCancelar.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
-        lblAyudaCancelar.setForeground(new java.awt.Color(110, 110, 110));
-        lblAyudaCancelar.setText("<html>Antes del corte se devuelve el adelanto; despues del corte queda retenido.</html>");
-
         javax.swing.GroupLayout pnlAccionesLayout = new javax.swing.GroupLayout(pnlAcciones);
         pnlAcciones.setLayout(pnlAccionesLayout);
         pnlAccionesLayout.setHorizontalGroup(
@@ -266,10 +257,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
                 .addGap(235, 235, 235)
                 .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlAccionesLayout.createSequentialGroup()
-                .addGap(5, 5, 5)
-                .addComponent(lblAyudaCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 445, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlAccionesLayout.setVerticalGroup(
             pnlAccionesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -280,10 +267,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
             .addGroup(pnlAccionesLayout.createSequentialGroup()
                 .addGap(0, 0, 0)
                 .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlAccionesLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addComponent(lblAyudaCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -503,32 +486,32 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         if (p == null) {
             return;
         }
-        if (p.getEstado() != EstadoPedido.REGISTRADO) {
+        if (!p.getEstado().equalsIgnoreCase("REGISTRADO")) {
             JOptionPane.showMessageDialog(this, "Solo se confirman pedidos en estado REGISTRADO. El pedido N° "
                     + p.getNumero() + " esta " + p.getEstado(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        String texto = JOptionPane.showInputDialog(this, "Total del pedido: " + Validador.dinero(p.calcularTotal())
-                + "\nAdelanto minimo (50%): " + Validador.dinero(p.adelantoRequerido()) + "\n\nMonto del adelanto pagado:",
-                Validador.decimal(p.adelantoRequerido()));
+        String texto = JOptionPane.showInputDialog(this, "Total del pedido: " + "S/ " + Math.round(p.calcularTotal() * 100) / 100.0
+                + "\nAdelanto minimo (50%): " + "S/ " + Math.round(p.adelantoRequerido() * 100) / 100.0 + "\n\nMonto del adelanto pagado:",
+                "" + Math.round(p.adelantoRequerido() * 100) / 100.0);
         if (texto == null) {
             return;
         }
-        double monto = Validador.leerDecimal(texto);
-        if (monto < Validador.redondear(p.adelantoRequerido()) - 0.005) {
+        double monto = leerDecimal(texto);
+        if (monto < Math.round(p.adelantoRequerido() * 100) / 100.0 - 0.005) {
             JOptionPane.showMessageDialog(this, "El adelanto minimo es el 50% del total: "
-                    + Validador.dinero(p.adelantoRequerido()), "Error", JOptionPane.ERROR_MESSAGE);
+                    + "S/ " + Math.round(p.adelantoRequerido() * 100) / 100.0, "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (monto > p.calcularTotal() + 0.005) {
             JOptionPane.showMessageDialog(this, "El adelanto no puede superar el total del pedido ("
-                    + Validador.dinero(p.calcularTotal()) + ")", "Error", JOptionPane.ERROR_MESSAGE);
+                    + "S/ " + Math.round(p.calcularTotal() * 100) / 100.0 + ")", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         gestionPedido.confirmar(p, monto, usuario);
         volverASeleccionar(p);
-        JOptionPane.showMessageDialog(this, "Pedido N° " + p.getNumero() + " confirmado. Adelanto registrado: " + Validador.dinero(monto));
+        JOptionPane.showMessageDialog(this, "Pedido N° " + p.getNumero() + " confirmado. Adelanto registrado: " + "S/ " + Math.round(monto * 100) / 100.0);
     }//GEN-LAST:event_btnConfirmarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
@@ -562,20 +545,20 @@ public class frmGestionPedidos extends javax.swing.JFrame {
         if (p == null) {
             return;
         }
-        if (p.getEstado() != EstadoPedido.LISTO_DESPACHO) {
+        if (!p.getEstado().equalsIgnoreCase("LISTO_DESPACHO")) {
             JOptionPane.showMessageDialog(this, "Solo se despachan pedidos LISTO_DESPACHO. El pedido N° "
                     + p.getNumero() + " esta " + p.getEstado(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         String tipo = cboComprobante.getSelectedItem().toString();
-        if (tipo.equals("Factura")) {
-            if (!Validador.esRucValido(txtRuc.getText())) {
+        if (tipo.equalsIgnoreCase("Factura")) {
+            if (!(txtRuc.getText().trim().length() == 11)) {
                 JOptionPane.showMessageDialog(this, "Para emitir Factura se exige un RUC valido de 11 digitos",
                         "Error", JOptionPane.ERROR_MESSAGE);
                 txtRuc.requestFocus();
                 return;
             }
-            if (txtRazon.getText().trim().equals("")) {
+            if (txtRazon.getText().trim().equalsIgnoreCase("")) {
                 JOptionPane.showMessageDialog(this, "Para emitir Factura se exige la razon social",
                         "Error", JOptionPane.ERROR_MESSAGE);
                 txtRazon.requestFocus();
@@ -611,7 +594,7 @@ public class frmGestionPedidos extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -636,8 +619,6 @@ public class frmGestionPedidos extends javax.swing.JFrame {
     private javax.swing.JButton btnVerComprobante;
     private javax.swing.JComboBox<String> cboComprobante;
     private javax.swing.JComboBox<String> cboFiltro;
-    private javax.swing.JLabel lblAyudaCancelar;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblComprobante;
     private javax.swing.JLabel lblFiltro;

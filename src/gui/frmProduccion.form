@@ -107,11 +107,6 @@
                   <Component id="lblCabTitulo" min="-2" pref="1150" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
               </Group>
-              <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
-                  <Component id="lblCabSub" min="-2" pref="1150" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-              </Group>
           </Group>
         </DimensionLayout>
         <DimensionLayout dim="1">
@@ -119,11 +114,6 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="6" max="-2" attributes="0"/>
                   <Component id="lblCabTitulo" min="-2" pref="28" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-              </Group>
-              <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="34" max="-2" attributes="0"/>
-                  <Component id="lblCabSub" min="-2" pref="20" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
               </Group>
           </Group>
@@ -139,17 +129,6 @@
               <Color blue="255" green="255" red="255" type="rgb"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Avance de Produccion"/>
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JLabel" name="lblCabSub">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="12" style="0"/>
-            </Property>
-            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color blue="255" green="255" red="255" type="rgb"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Corte, confeccion, acabado y control de calidad de los pedidos confirmados"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -255,7 +234,6 @@
         <Component class="javax.swing.JButton" name="btnIniciarCorte">
           <Properties>
             <Property name="text" type="java.lang.String" value="1. Iniciar corte"/>
-            <Property name="toolTipText" type="java.lang.String" value="Descuenta tela e insumos"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnIniciarCorteActionPerformed"/>

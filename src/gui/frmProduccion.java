@@ -5,7 +5,6 @@
 package gui;
 
 import clases.DetallePedido;
-import clases.EstadoPedido;
 import clases.ItemPaquete;
 import clases.JefeProduccion;
 import clases.Pedido;
@@ -13,12 +12,10 @@ import gestion.GestionPedido;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Fechas;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Gabriel Galvez
  */
 // Registro del avance de produccion y del control de calidad (RF06). Solo Jefe de Produccion.
 public class frmProduccion extends javax.swing.JFrame {
@@ -66,8 +63,8 @@ public class frmProduccion extends javax.swing.JFrame {
 
     // Solo se muestran los pedidos que estan en planta
     void listarPedidos() {
-        EstadoPedido[] estadosProduccion = {EstadoPedido.CONFIRMADO, EstadoPedido.EN_CORTE, EstadoPedido.EN_CONFECCION,
-            EstadoPedido.EN_ACABADO, EstadoPedido.CONTROL_CALIDAD, EstadoPedido.LISTO_DESPACHO};
+        String[] estadosProduccion = {"CONFIRMADO", "EN_CORTE", "EN_CONFECCION",
+            "EN_ACABADO", "CONTROL_CALIDAD", "LISTO_DESPACHO"};
         pedidosTabla = gestionPedido.pedidosEnEstados(estadosProduccion);
         modelo.setNumRows(0);
         for (int i = 0; i < pedidosTabla.length; i++) {
@@ -76,10 +73,10 @@ public class frmProduccion extends javax.swing.JFrame {
                 p.getNumero(),
                 p.getCliente().getNombre(),
                 p.totalPrendas(),
-                Fechas.mostrar(p.getFechaEntrega()),
-                Fechas.diasEntre(LocalDate.now(), p.getFechaEntrega()),
+                "" + p.getFechaEntrega(),
+                (int) (p.getFechaEntrega().toEpochDay() - LocalDate.now().toEpochDay()),
                 p.getEstado(),
-                Validador.siNo(p.incluyeAcabado()),
+                p.incluyeAcabado(),
                 p.getNombreJefe()
             };
             modelo.addRow(fila);
@@ -92,7 +89,7 @@ public class frmProduccion extends javax.swing.JFrame {
     void listarCalidad(Pedido p) {
         modeloCalidad.setNumRows(0);
         pedidoCalidad = null;
-        if (p == null || p.getEstado() != EstadoPedido.CONTROL_CALIDAD) {
+        if (p == null || !p.getEstado().equalsIgnoreCase("CONTROL_CALIDAD")) {
             return;
         }
         pedidoCalidad = p;
@@ -119,8 +116,8 @@ public class frmProduccion extends javax.swing.JFrame {
     }
 
     // Revisa que el pedido este en el estado que pide el boton
-    boolean estaEn(Pedido p, EstadoPedido esperado, String accion) {
-        if (p.getEstado() != esperado) {
+    boolean estaEn(Pedido p, String esperado, String accion) {
+        if (!p.getEstado().equalsIgnoreCase(esperado)) {
             JOptionPane.showMessageDialog(this, "No se puede " + accion + ": el pedido N° " + p.getNumero()
                     + " esta en " + p.getEstado() + " y debe estar en " + esperado, "Error", JOptionPane.ERROR_MESSAGE);
             return false;
@@ -142,13 +139,20 @@ public class frmProduccion extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, mensaje);
     }
 
+    int leerEntero(String texto) {
+        try {
+            return Integer.parseInt(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         btnActualizar = new javax.swing.JButton();
         scrProduccion = new javax.swing.JScrollPane();
         tblProduccion = new javax.swing.JTable();
@@ -175,10 +179,6 @@ public class frmProduccion extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Avance de Produccion");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Corte, confeccion, acabado y control de calidad de los pedidos confirmados");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -187,20 +187,12 @@ public class frmProduccion extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1150, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -227,7 +219,6 @@ public class frmProduccion extends javax.swing.JFrame {
         pnlAcciones.setBorder(javax.swing.BorderFactory.createTitledBorder("Avance de produccion"));
 
         btnIniciarCorte.setText("1. Iniciar corte");
-        btnIniciarCorte.setToolTipText("Descuenta tela e insumos");
         btnIniciarCorte.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnIniciarCorteActionPerformed(evt);
@@ -423,7 +414,7 @@ public class frmProduccion extends javax.swing.JFrame {
     private void btnIniciarCorteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarCorteActionPerformed
         // TODO add your handling code here:
         Pedido p = pedidoSeleccionado();
-        if (p == null || !estaEn(p, EstadoPedido.CONFIRMADO, "iniciar el corte")) {
+        if (p == null || !estaEn(p, "CONFIRMADO", "iniciar el corte")) {
             return;
         }
         if (gestionPedido.iniciarCorte(p, jefe)) {
@@ -436,7 +427,7 @@ public class frmProduccion extends javax.swing.JFrame {
     private void btnIniciarConfeccionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarConfeccionActionPerformed
         // TODO add your handling code here:
         Pedido p = pedidoSeleccionado();
-        if (p == null || !estaEn(p, EstadoPedido.EN_CORTE, "pasar a confeccion")) {
+        if (p == null || !estaEn(p, "EN_CORTE", "pasar a confeccion")) {
             return;
         }
         gestionPedido.iniciarConfeccion(p, jefe);
@@ -446,7 +437,7 @@ public class frmProduccion extends javax.swing.JFrame {
     private void btnTerminarConfeccionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTerminarConfeccionActionPerformed
         // TODO add your handling code here:
         Pedido p = pedidoSeleccionado();
-        if (p == null || !estaEn(p, EstadoPedido.EN_CONFECCION, "terminar la confeccion")) {
+        if (p == null || !estaEn(p, "EN_CONFECCION", "terminar la confeccion")) {
             return;
         }
         gestionPedido.terminarConfeccion(p, jefe);
@@ -456,7 +447,7 @@ public class frmProduccion extends javax.swing.JFrame {
     private void btnTerminarAcabadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTerminarAcabadoActionPerformed
         // TODO add your handling code here:
         Pedido p = pedidoSeleccionado();
-        if (p == null || !estaEn(p, EstadoPedido.EN_ACABADO, "terminar el acabado")) {
+        if (p == null || !estaEn(p, "EN_ACABADO", "terminar el acabado")) {
             return;
         }
         gestionPedido.terminarAcabado(p, jefe);
@@ -476,7 +467,7 @@ public class frmProduccion extends javax.swing.JFrame {
         int[] defectuosas = new int[tblCalidad.getRowCount()];
         for (int i = 0; i < defectuosas.length; i++) {
             int cantidad = Integer.parseInt("" + tblCalidad.getValueAt(i, 3));
-            defectuosas[i] = Validador.leerEntero("" + tblCalidad.getValueAt(i, 4));
+            defectuosas[i] = leerEntero("" + tblCalidad.getValueAt(i, 4));
             if (defectuosas[i] < 0 || defectuosas[i] > cantidad) {
                 JOptionPane.showMessageDialog(this, "Las defectuosas de la linea " + (i + 1) + " deben estar entre 0 y "
                         + cantidad, "Error", JOptionPane.ERROR_MESSAGE);
@@ -485,7 +476,7 @@ public class frmProduccion extends javax.swing.JFrame {
         }
         Pedido p = pedidoCalidad;
         gestionPedido.registrarControlCalidad(p, defectuosas, jefe);
-        if (p.getEstado() == EstadoPedido.LISTO_DESPACHO) {
+        if (p.getEstado().equalsIgnoreCase("LISTO_DESPACHO")) {
             despuesDe(p, "Todas las prendas fueron aprobadas: el pedido esta Listo para Despacho.");
         } else {
             despuesDe(p, "Se registraron prendas defectuosas. El pedido vuelve a confeccion para reprocesarlas.");
@@ -503,7 +494,7 @@ public class frmProduccion extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -528,7 +519,6 @@ public class frmProduccion extends javax.swing.JFrame {
     private javax.swing.JButton btnRegistrarCalidad;
     private javax.swing.JButton btnTerminarAcabado;
     private javax.swing.JButton btnTerminarConfeccion;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblCalidad;
     private javax.swing.JPanel pnlAcciones;

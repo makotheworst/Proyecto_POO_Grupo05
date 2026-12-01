@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
+package gui;
 
 import clases.Casaca;
 import clases.Insumo;
@@ -18,11 +18,10 @@ import gestion.GestionPedido;
 import gestion.GestionTela;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Fernanda Quenaya
  */
 // Registro de modelos de prenda (RF02). El costo de produccion se calcula por polimorfismo.
 public class frmModelos extends javax.swing.JFrame {
@@ -102,11 +101,11 @@ public class frmModelos extends javax.swing.JFrame {
                 p.getNombre(),
                 p.getTipo(),
                 p.getTela().getDescripcion(),
-                Validador.dinero(p.getPrecioVenta()),
-                Validador.decimal(p.calcularCostoProduccion("S")),
-                Validador.decimal(p.calcularCostoProduccion("M")),
-                Validador.decimal(p.calcularCostoProduccion("L")),
-                Validador.decimal(p.calcularCostoProduccion("XL")),
+                "S/ " + Math.round(p.getPrecioVenta() * 100) / 100.0,
+                "" + Math.round((p.calcularCostoProduccion("S")) * 100) / 100.0,
+                "" + Math.round((p.calcularCostoProduccion("M")) * 100) / 100.0,
+                "" + Math.round((p.calcularCostoProduccion("L")) * 100) / 100.0,
+                "" + Math.round((p.calcularCostoProduccion("XL")) * 100) / 100.0,
                 p.getEstado()
             };
             modelo.addRow(fila);
@@ -124,9 +123,9 @@ public class frmModelos extends javax.swing.JFrame {
     // Solo se puede escribir el costo extra que corresponde al tipo de prenda
     void habilitarExtras() {
         String tipo = cboTipo.getSelectedItem().toString();
-        txtLavado.setEnabled(tipo.equals("Jean"));
-        txtForro.setEnabled(tipo.equals("Casaca"));
-        txtAvios.setEnabled(tipo.equals("Casaca"));
+        txtLavado.setEnabled(tipo.equalsIgnoreCase("Jean"));
+        txtForro.setEnabled(tipo.equalsIgnoreCase("Casaca"));
+        txtAvios.setEnabled(tipo.equalsIgnoreCase("Casaca"));
     }
 
     void limpiar() {
@@ -155,45 +154,19 @@ public class frmModelos extends javax.swing.JFrame {
     // Valida el formulario y crea el objeto de la subclase segun el tipo elegido.
     // Si falta un dato muestra el mensaje y devuelve null.
     ModeloPrenda leerModelo() {
-        if (txtCodigo.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el codigo del modelo");
-            txtCodigo.requestFocus();
+        if (txtCodigo.getText().equalsIgnoreCase("") || txtNombre.getText().equalsIgnoreCase("") || cboTela.getSelectedIndex() == -1) {
+            JOptionPane.showMessageDialog(this, "Complete todos los campos");
             return null;
         }
-        if (txtNombre.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre del modelo");
-            txtNombre.requestFocus();
-            return null;
-        }
-        if (cboTela.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione la tela principal del modelo");
-            return null;
-        }
-        double consumoS = Validador.leerDecimal(txtConsumoS.getText());
-        double consumoM = Validador.leerDecimal(txtConsumoM.getText());
-        double consumoL = Validador.leerDecimal(txtConsumoL.getText());
-        double consumoXL = Validador.leerDecimal(txtConsumoXL.getText());
-        if (consumoS <= 0 || consumoM <= 0 || consumoL <= 0 || consumoXL <= 0) {
-            JOptionPane.showMessageDialog(this, "El consumo de tela de cada talla (S, M, L, XL) debe ser mayor que cero");
-            txtConsumoS.requestFocus();
-            return null;
-        }
-        double tiempo = Validador.leerDecimal(txtTiempo.getText());
-        if (tiempo <= 0) {
-            JOptionPane.showMessageDialog(this, "El tiempo de confeccion debe ser mayor que cero");
-            txtTiempo.requestFocus();
-            return null;
-        }
-        double costura = Validador.leerDecimal(txtCostura.getText());
-        if (costura < 0) {
-            JOptionPane.showMessageDialog(this, "Ingrese un costo de costura valido");
-            txtCostura.requestFocus();
-            return null;
-        }
-        double precio = Validador.leerDecimal(txtPrecio.getText());
-        if (precio <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio de venta debe ser mayor que cero");
-            txtPrecio.requestFocus();
+        double consumoS = leerDecimal(txtConsumoS.getText());
+        double consumoM = leerDecimal(txtConsumoM.getText());
+        double consumoL = leerDecimal(txtConsumoL.getText());
+        double consumoXL = leerDecimal(txtConsumoXL.getText());
+        double tiempo = leerDecimal(txtTiempo.getText());
+        double costura = leerDecimal(txtCostura.getText());
+        double precio = leerDecimal(txtPrecio.getText());
+        if (consumoS <= 0 || consumoM <= 0 || consumoL <= 0 || consumoXL <= 0 || tiempo <= 0 || costura < 0 || precio <= 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return null;
         }
 
@@ -206,7 +179,7 @@ public class frmModelos extends javax.swing.JFrame {
         //Instanciamos segun el tipo
         ModeloPrenda m;
         if (cboTipo.getSelectedIndex() == 1) {
-            double lavado = Validador.leerDecimal(txtLavado.getText());
+            double lavado = leerDecimal(txtLavado.getText());
             if (lavado <= 0) {
                 JOptionPane.showMessageDialog(this, "El Jean requiere el costo del proceso de lavado");
                 txtLavado.requestFocus();
@@ -214,8 +187,8 @@ public class frmModelos extends javax.swing.JFrame {
             }
             m = new Jean(codigo, nombre, tela, consumo, tiempo, costura, precio, estado, lavado);
         } else if (cboTipo.getSelectedIndex() == 2) {
-            double forro = Validador.leerDecimal(txtForro.getText());
-            double avios = Validador.leerDecimal(txtAvios.getText());
+            double forro = leerDecimal(txtForro.getText());
+            double avios = leerDecimal(txtAvios.getText());
             if (forro <= 0 || avios <= 0) {
                 JOptionPane.showMessageDialog(this, "La Casaca requiere el costo del forro y de los avios");
                 txtForro.requestFocus();
@@ -234,8 +207,8 @@ public class frmModelos extends javax.swing.JFrame {
     // El precio de venta debe cubrir el costo de produccion (se revisa con la talla M)
     boolean precioCubreCosto(ModeloPrenda m) {
         if (m.getPrecioVenta() <= m.calcularCostoProduccion("M")) {
-            JOptionPane.showMessageDialog(this, "El precio de venta (" + Validador.dinero(m.getPrecioVenta())
-                    + ") no cubre el costo de produccion en talla M (" + Validador.dinero(m.calcularCostoProduccion("M")) + ")",
+            JOptionPane.showMessageDialog(this, "El precio de venta (" + "S/ " + Math.round(m.getPrecioVenta() * 100) / 100.0
+                    + ") no cubre el costo de produccion en talla M (" + "S/ " + Math.round((m.calcularCostoProduccion("M")) * 100) / 100.0 + ")",
                     "Error", JOptionPane.ERROR_MESSAGE);
             txtPrecio.requestFocus();
             return false;
@@ -245,11 +218,27 @@ public class frmModelos extends javax.swing.JFrame {
 
     void mostrarCostos(ModeloPrenda m) {
         String texto = m.getTipo() + " (" + m.describirCosto() + "):";
-        texto += "  S " + Validador.dinero(m.calcularCostoProduccion("S"));
-        texto += "  M " + Validador.dinero(m.calcularCostoProduccion("M"));
-        texto += "  L " + Validador.dinero(m.calcularCostoProduccion("L"));
-        texto += "  XL " + Validador.dinero(m.calcularCostoProduccion("XL"));
+        texto += "  S " + "S/ " + Math.round((m.calcularCostoProduccion("S")) * 100) / 100.0;
+        texto += "  M " + "S/ " + Math.round((m.calcularCostoProduccion("M")) * 100) / 100.0;
+        texto += "  L " + "S/ " + Math.round((m.calcularCostoProduccion("L")) * 100) / 100.0;
+        texto += "  XL " + "S/ " + Math.round((m.calcularCostoProduccion("XL")) * 100) / 100.0;
         lblCostos.setText(texto);
+    }
+
+    int leerEntero(String texto) {
+        try {
+            return Integer.parseInt(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    double leerDecimal(String texto) {
+        try {
+            return Double.parseDouble(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -258,7 +247,6 @@ public class frmModelos extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         pnlDatos = new javax.swing.JPanel();
         lblCodigo = new javax.swing.JLabel();
         txtCodigo = new javax.swing.JTextField();
@@ -317,10 +305,6 @@ public class frmModelos extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Modelos de Prendas");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Polo: tela + costura  |  Jean: + lavado  |  Casaca: + forro + avios");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -329,20 +313,12 @@ public class frmModelos extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -648,7 +624,6 @@ public class frmModelos extends javax.swing.JFrame {
 
         pnlInsumos.setBorder(javax.swing.BorderFactory.createTitledBorder("Insumos por prenda"));
 
-        txtCantInsumo.setToolTipText("Cantidad por prenda");
 
         btnAgregarInsumo.setText("Agregar");
         btnAgregarInsumo.addActionListener(new java.awt.event.ActionListener() {
@@ -862,14 +837,9 @@ public class frmModelos extends javax.swing.JFrame {
     private void btnAgregarInsumoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarInsumoActionPerformed
         // TODO add your handling code here:
         int indice = cboInsumo.getSelectedIndex();
-        int cantidad = Validador.leerEntero(txtCantInsumo.getText());
-        if (indice == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un insumo");
-            return;
-        }
-        if (cantidad <= 0) {
-            JOptionPane.showMessageDialog(this, "Ingrese una cantidad por prenda mayor que cero");
-            txtCantInsumo.requestFocus();
+        int cantidad = leerEntero(txtCantInsumo.getText());
+        if (indice == -1 || cantidad <= 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return;
         }
         Insumo insumo = gestionInsumo.obtenerInsumos()[indice];
@@ -924,7 +894,7 @@ public class frmModelos extends javax.swing.JFrame {
         }
         if (gestionModelo.registrar(m)) {
             listarModelos();
-            limpiar();
+              limpiar();
             JOptionPane.showMessageDialog(this, "Modelo registrado correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo registrar: ya existe un modelo con el codigo " + m.getCodigo(),
@@ -934,7 +904,7 @@ public class frmModelos extends javax.swing.JFrame {
 
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
         // TODO add your handling code here:
-        if (codigoSeleccionado.equals("")) {
+        if (codigoSeleccionado.equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Seleccione en la tabla el modelo a modificar");
             return;
         }
@@ -962,7 +932,7 @@ public class frmModelos extends javax.swing.JFrame {
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         // TODO add your handling code here:
-        if (codigoSeleccionado.equals("")) {
+        if (codigoSeleccionado.equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Seleccione en la tabla el modelo a eliminar");
             return;
         }
@@ -977,7 +947,7 @@ public class frmModelos extends javax.swing.JFrame {
         if (respuesta == JOptionPane.YES_OPTION) {
             if (gestionModelo.eliminar(codigoSeleccionado)) {
                 listarModelos();
-                limpiar();
+                  limpiar();
                 JOptionPane.showMessageDialog(this, "Modelo eliminado");
             } else {
                 JOptionPane.showMessageDialog(this, "No se encontro el modelo a eliminar");
@@ -1021,11 +991,11 @@ public class frmModelos extends javax.swing.JFrame {
         txtLavado.setText("");
         txtForro.setText("");
         txtAvios.setText("");
-        if (m.getTipo().equals("Jean")) {
+        if (m.getTipo().equalsIgnoreCase("Jean")) {
             Jean jean = (Jean) m;
             txtLavado.setText(String.valueOf(jean.getCostoLavado()));
         }
-        if (m.getTipo().equals("Casaca")) {
+        if (m.getTipo().equalsIgnoreCase("Casaca")) {
             Casaca casaca = (Casaca) m;
             txtForro.setText(String.valueOf(casaca.getCostoForro()));
             txtAvios.setText(String.valueOf(casaca.getCostoAvios()));
@@ -1054,7 +1024,7 @@ public class frmModelos extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -1085,7 +1055,6 @@ public class frmModelos extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cboTela;
     private javax.swing.JComboBox<String> cboTipo;
     private javax.swing.JLabel lblAvios;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblCodigo;
     private javax.swing.JLabel lblConsumo;

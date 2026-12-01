@@ -60,11 +60,6 @@
               <Component id="scrStock" min="-2" pref="950" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
           </Group>
-          <Group type="102" alignment="0" attributes="0">
-              <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-              <Component id="lblNota" min="-2" pref="950" max="-2" attributes="0"/>
-              <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-          </Group>
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
@@ -104,11 +99,6 @@
               <Component id="scrStock" min="-2" pref="330" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
           </Group>
-          <Group type="102" alignment="0" attributes="0">
-              <EmptySpace min="-2" pref="448" max="-2" attributes="0"/>
-              <Component id="lblNota" min="-2" pref="22" max="-2" attributes="0"/>
-              <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-          </Group>
       </Group>
     </DimensionLayout>
   </Layout>
@@ -127,11 +117,6 @@
                   <Component id="lblCabTitulo" min="-2" pref="940" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
               </Group>
-              <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
-                  <Component id="lblCabSub" min="-2" pref="940" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-              </Group>
           </Group>
         </DimensionLayout>
         <DimensionLayout dim="1">
@@ -139,11 +124,6 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="6" max="-2" attributes="0"/>
                   <Component id="lblCabTitulo" min="-2" pref="28" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
-              </Group>
-              <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="34" max="-2" attributes="0"/>
-                  <Component id="lblCabSub" min="-2" pref="20" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
               </Group>
           </Group>
@@ -159,17 +139,6 @@
               <Color blue="255" green="255" red="255" type="rgb"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Stock de Telas"/>
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JLabel" name="lblCabSub">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="12" style="0"/>
-            </Property>
-            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color blue="255" green="255" red="255" type="rgb"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Consulte por tipo y color la tela disponible antes de registrar un pedido"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -218,16 +187,5 @@
         </Component>
       </SubComponents>
     </Container>
-    <Component class="javax.swing.JLabel" name="lblNota">
-      <Properties>
-        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-          <Font name="Segoe UI" size="11" style="2"/>
-        </Property>
-        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="110" green="110" red="110" type="rgb"/>
-        </Property>
-        <Property name="text" type="java.lang.String" value="Disponible = stock - tela reservada por pedidos Registrados o Confirmados (se descuenta del stock al iniciar el corte)."/>
-      </Properties>
-    </Component>
   </SubComponents>
 </Form>

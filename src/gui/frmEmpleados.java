@@ -11,11 +11,10 @@ import clases.JefeProduccion;
 import gestion.GestionEmpleado;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Fernanda Quenaya
  */
 // Registro, modificacion y eliminacion de empleados (RF01). Solo Administrador.
 public class frmEmpleados extends javax.swing.JFrame {
@@ -76,31 +75,14 @@ public class frmEmpleados extends javax.swing.JFrame {
         txtDni.requestFocus();
     }
 
-    // Revisa que los campos esten bien llenados
     boolean validarCampos() {
-        if (!Validador.esDniValido(txtDni.getText())) {
+        if (txtDni.getText().equalsIgnoreCase("") || txtNombres.getText().equalsIgnoreCase("") || txtApellidos.getText().equalsIgnoreCase("")
+                || txtUsuario.getText().equalsIgnoreCase("") || String.valueOf(txtPassword.getPassword()).equalsIgnoreCase("")) {
+            JOptionPane.showMessageDialog(this, "Complete todos los campos");
+            return false;
+        }
+        if (txtDni.getText().length() != 8) {
             JOptionPane.showMessageDialog(this, "El DNI debe tener 8 digitos");
-            txtDni.requestFocus();
-            return false;
-        }
-        if (txtNombres.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese los nombres");
-            txtNombres.requestFocus();
-            return false;
-        }
-        if (txtApellidos.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese los apellidos");
-            txtApellidos.requestFocus();
-            return false;
-        }
-        if (txtUsuario.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el usuario");
-            txtUsuario.requestFocus();
-            return false;
-        }
-        if (String.valueOf(txtPassword.getPassword()).length() < 4) {
-            JOptionPane.showMessageDialog(this, "La contraseña debe tener al menos 4 caracteres");
-            txtPassword.requestFocus();
             return false;
         }
         return true;
@@ -130,7 +112,6 @@ public class frmEmpleados extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         pnlDatos = new javax.swing.JPanel();
         lblDni = new javax.swing.JLabel();
         txtDni = new javax.swing.JTextField();
@@ -156,12 +137,11 @@ public class frmEmpleados extends javax.swing.JFrame {
         setTitle("Gestion de Personal");
         setResizable(false);
 
-        pnlCab.setBackground(new java.awt.Color(49, 88, 150));
+        pnlCab.setBackground(new java.awt.Color(31, 58, 96));
 
         lblCabTitulo.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Gestion de Personal");
-
-        lblCabSub.setText("Registrar, modificar y eliminar empleados del sistema");
 
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
@@ -171,20 +151,12 @@ public class frmEmpleados extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -444,7 +416,7 @@ public class frmEmpleados extends javax.swing.JFrame {
         Empleado empleado = crearEmpleado();
         if (gestionEmpleado.registrar(empleado)) {
             listarEmpleados();
-            limpiar();
+              limpiar();
             JOptionPane.showMessageDialog(this, "Empleado registrado correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo registrar");
@@ -453,7 +425,7 @@ public class frmEmpleados extends javax.swing.JFrame {
 
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
         // TODO add your handling code here:
-        if (dniSeleccionado.equals("")) {
+        if (dniSeleccionado.equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Seleccione en la tabla el empleado a modificar");
             return;
         }
@@ -473,7 +445,7 @@ public class frmEmpleados extends javax.swing.JFrame {
         }
 
         Empleado empleado = crearEmpleado();
-        if (actual.getRol().equals("Administrador") && !empleado.getRol().equals("Administrador")
+        if (actual.getRol().equalsIgnoreCase("Administrador") && !empleado.getRol().equalsIgnoreCase("Administrador")
                 && gestionEmpleado.contarAdministradores() == 1) {
             JOptionPane.showMessageDialog(this, "Debe quedar al menos un Administrador en el sistema",
                     "Error", JOptionPane.ERROR_MESSAGE);
@@ -491,7 +463,7 @@ public class frmEmpleados extends javax.swing.JFrame {
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         // TODO add your handling code here:
-        if (dniSeleccionado.equals("")) {
+        if (dniSeleccionado.equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Seleccione en la tabla el empleado a eliminar");
             return;
         }
@@ -501,7 +473,7 @@ public class frmEmpleados extends javax.swing.JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (empleado.getRol().equals("Administrador") && gestionEmpleado.contarAdministradores() == 1) {
+        if (empleado.getRol().equalsIgnoreCase("Administrador") && gestionEmpleado.contarAdministradores() == 1) {
             JOptionPane.showMessageDialog(this, "Debe quedar al menos un Administrador en el sistema",
                     "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -514,7 +486,7 @@ public class frmEmpleados extends javax.swing.JFrame {
 
         if (gestionEmpleado.eliminar(dniSeleccionado)) {
             listarEmpleados();
-            limpiar();
+              limpiar();
             JOptionPane.showMessageDialog(this, "Empleado eliminado");
         } else {
             JOptionPane.showMessageDialog(this, "No se encontro el empleado a eliminar");
@@ -543,9 +515,9 @@ public class frmEmpleados extends javax.swing.JFrame {
         txtApellidos.setText(empleado.getApellidos());
         txtUsuario.setText(empleado.getUsuario());
         txtPassword.setText(empleado.getPassword());
-        if (empleado.getRol().equals("Administrador")) {
+        if (empleado.getRol().equalsIgnoreCase("Administrador")) {
             cboRol.setSelectedIndex(0);
-        } else if (empleado.getRol().equals("Ejecutivo de Ventas")) {
+        } else if (empleado.getRol().equalsIgnoreCase("Ejecutivo de Ventas")) {
             cboRol.setSelectedIndex(1);
         } else {
             cboRol.setSelectedIndex(2);
@@ -563,7 +535,7 @@ public class frmEmpleados extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -587,7 +559,6 @@ public class frmEmpleados extends javax.swing.JFrame {
     private javax.swing.JButton btnRegistrar;
     private javax.swing.JComboBox<String> cboRol;
     private javax.swing.JLabel lblApellidos;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblDni;
     private javax.swing.JLabel lblNombres;

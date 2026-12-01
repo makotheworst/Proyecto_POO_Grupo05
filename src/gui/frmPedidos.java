@@ -21,16 +21,13 @@ import gestion.GestionPaquete;
 import gestion.GestionPedido;
 import gestion.GestionServicio;
 import gestion.GestionTela;
-import gui.frmStockTelas;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Fechas;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Marcelo Milla
  */
 // Registro de pedidos con validacion de tela, insumos, capacidad, minimo y plazo (RF05).
 // Solo Ejecutivo de Ventas.
@@ -110,7 +107,7 @@ public class frmPedidos extends javax.swing.JFrame {
         modelosCombo = gestionModelo.modelosActivos();
         cboModelo.removeAllItems();
         for (int i = 0; i < modelosCombo.length; i++) {
-            cboModelo.addItem(modelosCombo[i].toString() + " - " + Validador.dinero(modelosCombo[i].getPrecioVenta()));
+            cboModelo.addItem(modelosCombo[i].toString() + " - " + "S/ " + Math.round((modelosCombo[i].getPrecioVenta()) * 100) / 100.0);
         }
 
         // Solo paquetes cuyas prendas siguen activas
@@ -127,7 +124,7 @@ public class frmPedidos extends javax.swing.JFrame {
             PaqueteProm paquete = gestionPaquete.obtenerPaquetes()[i];
             if (paquete.estaDisponible()) {
                 paquetesCombo[j] = paquete;
-                cboPaquete.addItem(paquete.getNombre() + " - " + Validador.dinero(paquete.getPrecioPromocional()));
+                cboPaquete.addItem(paquete.getNombre() + " - " + "S/ " + Math.round(paquete.getPrecioPromocional() * 100) / 100.0);
                 j++;
             }
         }
@@ -136,7 +133,7 @@ public class frmPedidos extends javax.swing.JFrame {
         String[] nombres = new String[serviciosLista.length];
         for (int i = 0; i < serviciosLista.length; i++) {
             serviciosLista[i] = gestionServicio.obtenerServicios()[i];
-            nombres[i] = serviciosLista[i].getNombre() + " - " + Validador.dinero(serviciosLista[i].getPrecioPorPrenda()) + " c/u";
+            nombres[i] = serviciosLista[i].getNombre() + " - " + "S/ " + Math.round((serviciosLista[i].getPrecioPorPrenda()) * 100) / 100.0 + " c/u";
         }
         lstServicios.setListData(nombres);
         cargarColores();
@@ -152,7 +149,7 @@ public class frmPedidos extends javax.swing.JFrame {
         }
         coloresCombo = gestionTela.telasDelTipo(modelosCombo[indice].getTela().getTipo());
         for (int i = 0; i < coloresCombo.length; i++) {
-            cboColor.addItem(coloresCombo[i].getColor() + " (" + Validador.decimal(coloresCombo[i].getMetrosStock()) + " m en stock)");
+            cboColor.addItem(coloresCombo[i].getColor() + " (" + Math.round((coloresCombo[i].getMetrosStock()) * 100) / 100.0 + " m en stock)");
         }
     }
 
@@ -164,8 +161,8 @@ public class frmPedidos extends javax.swing.JFrame {
         txtCantPaquete.setText("");
         LocalDate hoy = LocalDate.now();
         lblNumero.setText("Pedido N° " + gestionPedido.siguienteNumero() + "  (estado inicial: Registrado)");
-        lblFecha.setText("Fecha del pedido: " + Fechas.mostrar(hoy));
-        txtFechaEntrega.setText(Fechas.mostrar(hoy.plusDays(21)));
+        lblFecha.setText("Fecha del pedido: " + hoy);
+        txtFechaEntrega.setText("" + hoy.plusDays(21));
         mostrarTipoCliente();
         listarDetalle();
     }
@@ -186,7 +183,7 @@ public class frmPedidos extends javax.swing.JFrame {
         }
         //Instanciamos
         Pedido p = new Pedido(gestionPedido.siguienteNumero(), LocalDate.now(),
-                Fechas.leer(txtFechaEntrega.getText()), cliente, ejecutivo);
+                leerFecha(txtFechaEntrega.getText()), cliente, ejecutivo);
         for (int i = 0; i < totalDetallesTmp; i++) {
             p.agregarDetalle(detallesTmp[i]);
         }
@@ -210,9 +207,9 @@ public class frmPedidos extends javax.swing.JFrame {
                 d.getColor(),
                 d.getTalla(),
                 d.getCantidad(),
-                Validador.decimal(d.getPrecioUnitario()),
-                Validador.decimal(d.subtotal()),
-                Validador.decimal(d.consumoTela())
+                "" + Math.round(d.getPrecioUnitario() * 100) / 100.0,
+                "" + Math.round(d.subtotal() * 100) / 100.0,
+                "" + Math.round(d.consumoTela() * 100) / 100.0
             };
             modelo.addRow(fila);
         }
@@ -228,9 +225,9 @@ public class frmPedidos extends javax.swing.JFrame {
                 "segun modelo",
                 it.getTalla(),
                 it.getCantidad(),
-                Validador.decimal(it.getPrecioUnitario()),
-                Validador.decimal(it.subtotal()),
-                Validador.decimal(metros)
+                "" + Math.round(it.getPrecioUnitario() * 100) / 100.0,
+                "" + Math.round(it.subtotal() * 100) / 100.0,
+                "" + Math.round(metros * 100) / 100.0
             };
             modelo.addRow(fila);
         }
@@ -241,14 +238,14 @@ public class frmPedidos extends javax.swing.JFrame {
         String texto = "Prendas sueltas: " + p.prendasDeDetalle() + "   En paquetes: " + p.prendasDePaquetes()
                 + "   TOTAL: " + p.totalPrendas() + " (minimo 50)\n";
         if (p.getCliente() != null) {
-            texto += "Subtotal prendas: " + Validador.dinero(p.subtotalPrendas()) + "\n";
-            texto += "Descuento " + p.getCliente().getTipo() + ": " + Validador.dinero(-p.descuento()) + "\n";
-            texto += "Servicios de acabado: " + Validador.dinero(p.subtotalServicios()) + "\n";
-            texto += "Paquetes promocionales: " + Validador.dinero(p.subtotalPaquetes()) + "\n";
-            texto += "SUBTOTAL: " + Validador.dinero(p.calcularSubtotal()) + "\n";
-            texto += "IGV 18%: " + Validador.dinero(p.calcularIGV()) + "\n";
-            texto += "TOTAL: " + Validador.dinero(p.calcularTotal()) + "\n";
-            texto += "Adelanto requerido (50%): " + Validador.dinero(p.adelantoRequerido()) + "\n";
+            texto += "Subtotal prendas: " + "S/ " + Math.round(p.subtotalPrendas() * 100) / 100.0 + "\n";
+            texto += "Descuento " + p.getCliente().getTipo() + ": " + "S/ " + Math.round((-p.descuento()) * 100) / 100.0 + "\n";
+            texto += "Servicios de acabado: " + "S/ " + Math.round(p.subtotalServicios() * 100) / 100.0 + "\n";
+            texto += "Paquetes promocionales: " + "S/ " + Math.round(p.subtotalPaquetes() * 100) / 100.0 + "\n";
+            texto += "SUBTOTAL: " + "S/ " + Math.round(p.calcularSubtotal() * 100) / 100.0 + "\n";
+            texto += "IGV 18%: " + "S/ " + Math.round(p.calcularIGV() * 100) / 100.0 + "\n";
+            texto += "TOTAL: " + "S/ " + Math.round(p.calcularTotal() * 100) / 100.0 + "\n";
+            texto += "Adelanto requerido (50%): " + "S/ " + Math.round(p.adelantoRequerido() * 100) / 100.0 + "\n";
         }
         texto += "\nMATERIA PRIMA REQUERIDA (incluye 5% de merma):\n";
         for (int i = 0; i < gestionTela.obtenerTotalTelas(); i++) {
@@ -256,8 +253,8 @@ public class frmPedidos extends javax.swing.JFrame {
             double requerido = p.metrosRequeridos(t);
             if (requerido > 0) {
                 double disponible = t.getMetrosStock() - gestionPedido.metrosComprometidos(t, null);
-                texto += "  " + t.getDescripcion() + ": requiere " + Validador.decimal(requerido)
-                        + " m | disponible " + Validador.decimal(disponible) + " m\n";
+                texto += "  " + t.getDescripcion() + ": requiere " + Math.round(requerido * 100) / 100.0
+                        + " m | disponible " + Math.round(disponible * 100) / 100.0 + " m\n";
             }
         }
         for (int i = 0; i < gestionInsumo.obtenerTotalInsumos(); i++) {
@@ -269,7 +266,7 @@ public class frmPedidos extends javax.swing.JFrame {
             }
         }
         if (p.getFechaEntrega() != null) {
-            int dias = Fechas.diasHabiles(LocalDate.now(), p.getFechaEntrega());
+            int dias = gestionPedido.diasHabiles(LocalDate.now(), p.getFechaEntrega());
             int capacidad = 150 * dias;
             int comprometidas = gestionPedido.prendasComprometidas(p.getFechaEntrega(), null);
             int libres = capacidad - comprometidas;
@@ -293,12 +290,29 @@ public class frmPedidos extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Agregue al menos una prenda o un paquete al pedido");
             return false;
         }
-        if (Fechas.leer(txtFechaEntrega.getText()) == null) {
-            JOptionPane.showMessageDialog(this, "Ingrese una fecha de entrega valida (dd/mm/aaaa)");
+        if (leerFecha(txtFechaEntrega.getText()) == null) {
+            JOptionPane.showMessageDialog(this, "Ingrese una fecha de entrega valida (aaaa-mm-dd)");
             txtFechaEntrega.requestFocus();
             return false;
         }
         return true;
+    }
+
+    int leerEntero(String texto) {
+        try {
+            return Integer.parseInt(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    //la fecha se escribe como 2026-12-20
+    LocalDate leerFecha(String texto) {
+        try {
+            return LocalDate.parse(texto.trim());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -307,7 +321,6 @@ public class frmPedidos extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         pnlDatos = new javax.swing.JPanel();
         lblNumero = new javax.swing.JLabel();
         lblCliente = new javax.swing.JLabel();
@@ -357,10 +370,6 @@ public class frmPedidos extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Registro de Pedidos de Produccion");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("El pedido se registra solo si cumple todas las validaciones");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -369,20 +378,12 @@ public class frmPedidos extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1120, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -404,7 +405,7 @@ public class frmPedidos extends javax.swing.JFrame {
 
         lblFecha.setText("Fecha:");
 
-        lblEntrega.setText("Entrega (dd/mm/aaaa):");
+        lblEntrega.setText("Entrega (aaaa-mm-dd):");
 
         javax.swing.GroupLayout pnlDatosLayout = new javax.swing.GroupLayout(pnlDatos);
         pnlDatos.setLayout(pnlDatosLayout);
@@ -860,17 +861,12 @@ public class frmPedidos extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione el modelo y el color");
             return;
         }
-        int cantidad = Validador.leerEntero(txtCantidad.getText());
-        if (cantidad <= 0) {
-            JOptionPane.showMessageDialog(this, "Ingrese una cantidad entera mayor que cero");
-            txtCantidad.requestFocus();
+        int cantidad = leerEntero(txtCantidad.getText());
+        if (cantidad <= 0 || totalDetallesTmp == detallesTmp.length) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return;
         }
-        if (totalDetallesTmp == detallesTmp.length) {
-            JOptionPane.showMessageDialog(this, "Se alcanzo el maximo de lineas por pedido");
-            return;
-        }
-        //Instanciamos
+    //Instanciamos
         detallesTmp[totalDetallesTmp] = new DetallePedido(modelosCombo[indiceModelo], coloresCombo[indiceColor],
                 cboTalla.getSelectedItem().toString(), cantidad);
         totalDetallesTmp++;
@@ -885,17 +881,12 @@ public class frmPedidos extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No hay paquetes disponibles");
             return;
         }
-        int cantidad = Validador.leerEntero(txtCantPaquete.getText());
-        if (cantidad <= 0) {
-            JOptionPane.showMessageDialog(this, "Ingrese una cantidad de paquetes mayor que cero");
-            txtCantPaquete.requestFocus();
+        int cantidad = leerEntero(txtCantPaquete.getText());
+        if (cantidad <= 0 || totalPaquetesTmp == paquetesTmp.length) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return;
         }
-        if (totalPaquetesTmp == paquetesTmp.length) {
-            JOptionPane.showMessageDialog(this, "Se alcanzo el maximo de paquetes por pedido");
-            return;
-        }
-        //Instanciamos
+    //Instanciamos
         paquetesTmp[totalPaquetesTmp] = new ItemPaquete(paquetesCombo[indice], cantidad,
                 cboTallaPaquete.getSelectedItem().toString());
         totalPaquetesTmp++;
@@ -964,8 +955,8 @@ public class frmPedidos extends javax.swing.JFrame {
         Pedido p = crearPedido();
         if (gestionPedido.registrar(p, ejecutivo)) {
             JOptionPane.showMessageDialog(this, "Pedido N° " + p.getNumero() + " registrado en estado Registrado.\n"
-                    + "Total: " + Validador.dinero(p.calcularTotal()) + "\n"
-                    + "Adelanto a cobrar para confirmar (50%): " + Validador.dinero(p.adelantoRequerido()));
+                    + "Total: " + "S/ " + Math.round(p.calcularTotal() * 100) / 100.0 + "\n"
+                    + "Adelanto a cobrar para confirmar (50%): " + "S/ " + Math.round(p.adelantoRequerido() * 100) / 100.0);
             cargarCombos();
             nuevoPedido();
         } else {
@@ -997,7 +988,7 @@ public class frmPedidos extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -1030,7 +1021,6 @@ public class frmPedidos extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cboPaquete;
     private javax.swing.JComboBox<String> cboTalla;
     private javax.swing.JComboBox<String> cboTallaPaquete;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblCantPaq;
     private javax.swing.JLabel lblCantidad;

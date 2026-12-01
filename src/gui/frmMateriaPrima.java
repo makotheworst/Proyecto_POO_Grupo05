@@ -12,11 +12,10 @@ import gestion.GestionPedido;
 import gestion.GestionTela;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Fernanda Quenaya
  */
 // Gestion de telas e insumos/avios con stock y stock minimo (RF04). Solo Administrador.
 public class frmMateriaPrima extends javax.swing.JFrame {
@@ -71,9 +70,9 @@ public class frmMateriaPrima extends javax.swing.JFrame {
                 t.getCodigo(),
                 t.getTipo(),
                 t.getColor(),
-                Validador.decimal(t.getMetrosStock()),
-                Validador.decimal(t.getMetrosMinimo()),
-                Validador.dinero(t.getCostoPorMetro()),
+                "" + Math.round(t.getMetrosStock() * 100) / 100.0,
+                "" + Math.round(t.getMetrosMinimo() * 100) / 100.0,
+                "S/ " + Math.round(t.getCostoPorMetro() * 100) / 100.0,
                 t.getSituacionStock()
             };
             modeloTelas.addRow(fila);
@@ -89,7 +88,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
                 x.getNombre(),
                 x.getStock(),
                 x.getStockMinimo(),
-                Validador.dinero(x.getCostoUnitario()),
+                "S/ " + Math.round(x.getCostoUnitario() * 100) / 100.0,
                 x.getSituacionStock()
             };
             modeloInsumos.addRow(fila);
@@ -121,37 +120,15 @@ public class frmMateriaPrima extends javax.swing.JFrame {
 
     // Valida los datos de la tela y la devuelve, o null si algo esta mal
     Tela leerTela() {
-        if (txtCodTela.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el codigo de la tela");
-            txtCodTela.requestFocus();
+        if (txtCodTela.getText().equalsIgnoreCase("") || txtTipoTela.getText().equalsIgnoreCase("") || txtColor.getText().equalsIgnoreCase("")) {
+            JOptionPane.showMessageDialog(this, "Complete todos los campos");
             return null;
         }
-        if (txtTipoTela.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el tipo de tela");
-            txtTipoTela.requestFocus();
-            return null;
-        }
-        if (txtColor.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el color");
-            txtColor.requestFocus();
-            return null;
-        }
-        double metros = Validador.leerDecimal(txtMetros.getText());
-        if (metros < 0) {
-            JOptionPane.showMessageDialog(this, "Los metros en stock deben ser un numero positivo");
-            txtMetros.requestFocus();
-            return null;
-        }
-        double minimo = Validador.leerDecimal(txtMinimoTela.getText());
-        if (minimo < 0) {
-            JOptionPane.showMessageDialog(this, "El stock minimo debe ser un numero positivo");
-            txtMinimoTela.requestFocus();
-            return null;
-        }
-        double costo = Validador.leerDecimal(txtCostoMetro.getText());
-        if (costo <= 0) {
-            JOptionPane.showMessageDialog(this, "El costo por metro debe ser mayor que cero");
-            txtCostoMetro.requestFocus();
+        double metros = leerDecimal(txtMetros.getText());
+        double minimo = leerDecimal(txtMinimoTela.getText());
+        double costo = leerDecimal(txtCostoMetro.getText());
+        if (metros < 0 || minimo < 0 || costo <= 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return null;
         }
         //Instanciamos
@@ -161,37 +138,36 @@ public class frmMateriaPrima extends javax.swing.JFrame {
 
     // Valida los datos del insumo y lo devuelve, o null si algo esta mal
     Insumo leerInsumo() {
-        if (txtCodInsumo.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el codigo del insumo");
-            txtCodInsumo.requestFocus();
+        if (txtCodInsumo.getText().equalsIgnoreCase("") || txtNombreInsumo.getText().equalsIgnoreCase("")) {
+            JOptionPane.showMessageDialog(this, "Complete todos los campos");
             return null;
         }
-        if (txtNombreInsumo.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre del insumo");
-            txtNombreInsumo.requestFocus();
-            return null;
-        }
-        int stock = Validador.leerEntero(txtStock.getText());
-        if (stock < 0) {
-            JOptionPane.showMessageDialog(this, "El stock debe ser un numero entero positivo");
-            txtStock.requestFocus();
-            return null;
-        }
-        int minimo = Validador.leerEntero(txtMinimoInsumo.getText());
-        if (minimo < 0) {
-            JOptionPane.showMessageDialog(this, "El stock minimo debe ser un numero entero positivo");
-            txtMinimoInsumo.requestFocus();
-            return null;
-        }
-        double costo = Validador.leerDecimal(txtCostoInsumo.getText());
-        if (costo < 0) {
-            JOptionPane.showMessageDialog(this, "El costo unitario no puede ser negativo");
-            txtCostoInsumo.requestFocus();
+        int stock = leerEntero(txtStock.getText());
+        int minimo = leerEntero(txtMinimoInsumo.getText());
+        double costo = leerDecimal(txtCostoInsumo.getText());
+        if (stock < 0 || minimo < 0 || costo < 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return null;
         }
         //Instanciamos
         return new Insumo(txtCodInsumo.getText().trim().toUpperCase(), txtNombreInsumo.getText().trim(),
                 stock, minimo, costo);
+    }
+
+    int leerEntero(String texto) {
+        try {
+            return Integer.parseInt(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    double leerDecimal(String texto) {
+        try {
+            return Double.parseDouble(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -200,7 +176,6 @@ public class frmMateriaPrima extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         tabMateria = new javax.swing.JTabbedPane();
         pnlTelas = new javax.swing.JPanel();
         lblCodTela = new javax.swing.JLabel();
@@ -249,10 +224,6 @@ public class frmMateriaPrima extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Telas e Insumos");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Inventario de materia prima: telas por metro e insumos o avios por unidad");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -261,20 +232,12 @@ public class frmMateriaPrima extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 865, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 865, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -688,7 +651,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
         }
         if (gestionTela.registrar(tela)) {
             listarTelas();
-            limpiarTela();
+              limpiarTela();
             JOptionPane.showMessageDialog(this, "Tela registrada correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo registrar: ya existe una tela con el codigo " + tela.getCodigo(),
@@ -707,7 +670,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
             return;
         }
         Tela otra = gestionTela.buscarPorTipoYColor(tela.getTipo(), tela.getColor());
-        if (otra != null && !otra.getCodigo().equals(tela.getCodigo())) {
+        if (otra != null && !otra.getCodigo().equalsIgnoreCase(tela.getCodigo())) {
             JOptionPane.showMessageDialog(this, "Ya existe la tela " + otra.getDescripcion(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -737,7 +700,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
         if (respuesta == JOptionPane.YES_OPTION) {
             if (gestionTela.eliminar(codigo)) {
                 listarTelas();
-                limpiarTela();
+                  limpiarTela();
                 JOptionPane.showMessageDialog(this, "Tela eliminada");
             } else {
                 JOptionPane.showMessageDialog(this, "No se encontro la tela a eliminar");
@@ -794,7 +757,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
         }
         if (gestionInsumo.actualizar(insumo)) {
             listarInsumos();
-            limpiarInsumo();
+              limpiarInsumo();
             JOptionPane.showMessageDialog(this, "Insumo modificado correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo modificar");
@@ -827,7 +790,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
 
     private void btnLimpiarInsumoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarInsumoActionPerformed
         // TODO add your handling code here:
-        limpiarInsumo();
+          limpiarInsumo();
     }//GEN-LAST:event_btnLimpiarInsumoActionPerformed
 
     private void tblInsumosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblInsumosMouseClicked
@@ -856,7 +819,7 @@ public class frmMateriaPrima extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -883,7 +846,6 @@ public class frmMateriaPrima extends javax.swing.JFrame {
     private javax.swing.JButton btnModificarTela;
     private javax.swing.JButton btnRegistrarInsumo;
     private javax.swing.JButton btnRegistrarTela;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblCodInsumo;
     private javax.swing.JLabel lblCodTela;

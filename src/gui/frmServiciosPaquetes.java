@@ -13,11 +13,10 @@ import gestion.GestionPedido;
 import gestion.GestionServicio;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Fernanda Quenaya
  */
 // Servicios de acabado y paquetes promocionales (RF04). Solo Administrador.
 public class frmServiciosPaquetes extends javax.swing.JFrame {
@@ -74,9 +73,9 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
             Object[] fila = {
                 s.getCodigo(),
                 s.getNombre(),
-                Validador.dinero(s.getPrecioPorPrenda()),
-                Validador.dinero(s.getCostoPorPrenda()),
-                Validador.siNo(s.isRequiereAcabado())
+                "S/ " + Math.round(s.getPrecioPorPrenda() * 100) / 100.0,
+                "S/ " + Math.round(s.getCostoPorPrenda() * 100) / 100.0,
+                s.isRequiereAcabado()
             };
             modeloServicios.addRow(fila);
         }
@@ -110,9 +109,9 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
                 p.getNombre(),
                 p.listarPrendas(),
                 p.listarServicios(),
-                Validador.dinero(p.precioRegular()),
-                Validador.dinero(p.getPrecioPromocional()),
-                Validador.dinero(p.precioRegular() - p.getPrecioPromocional())
+                "S/ " + Math.round(p.precioRegular() * 100) / 100.0,
+                "S/ " + Math.round(p.getPrecioPromocional() * 100) / 100.0,
+                "S/ " + Math.round((p.precioRegular() - p.getPrecioPromocional()) * 100) / 100.0
             };
             modeloPaquetes.addRow(fila);
         }
@@ -138,7 +137,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
 
     void mostrarPrecioRegular() {
         PaqueteProm temporal = new PaqueteProm("", "", prendasElegidas(), serviciosElegidos(), 0);
-        lblPrecioRegular.setText("Precio regular de lo elegido: " + Validador.dinero(temporal.precioRegular()));
+        lblPrecioRegular.setText("Precio regular de lo elegido: " + "S/ " + Math.round(temporal.precioRegular() * 100) / 100.0);
     }
 
     void limpiarServicio() {
@@ -166,26 +165,14 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
 
     // Valida los datos del servicio y lo devuelve, o null si algo esta mal
     ServicioAcabado leerServicio() {
-        if (txtCodServicio.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el codigo del servicio");
-            txtCodServicio.requestFocus();
+        if (txtCodServicio.getText().equalsIgnoreCase("") || txtNombreServicio.getText().equalsIgnoreCase("")) {
+            JOptionPane.showMessageDialog(this, "Complete todos los campos");
             return null;
         }
-        if (txtNombreServicio.getText().trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre del servicio");
-            txtNombreServicio.requestFocus();
-            return null;
-        }
-        double precio = Validador.leerDecimal(txtPrecioServicio.getText());
-        if (precio <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio por prenda debe ser mayor que cero");
-            txtPrecioServicio.requestFocus();
-            return null;
-        }
-        double costo = Validador.leerDecimal(txtCostoServicio.getText());
-        if (costo < 0) {
-            JOptionPane.showMessageDialog(this, "El costo por prenda no puede ser negativo");
-            txtCostoServicio.requestFocus();
+        double precio = leerDecimal(txtPrecioServicio.getText());
+        double costo = leerDecimal(txtCostoServicio.getText());
+        if (precio <= 0 || costo < 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese numeros validos");
             return null;
         }
         //Instanciamos
@@ -195,12 +182,12 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
 
     // Valida los datos del paquete y lo devuelve, o null si algo esta mal
     PaqueteProm leerPaquete() {
-        if (txtCodPaquete.getText().trim().equals("")) {
+        if (txtCodPaquete.getText().trim().equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Ingrese el codigo del paquete");
             txtCodPaquete.requestFocus();
             return null;
         }
-        if (txtNombrePaquete.getText().trim().equals("")) {
+        if (txtNombrePaquete.getText().trim().equalsIgnoreCase("")) {
             JOptionPane.showMessageDialog(this, "Ingrese el nombre del paquete");
             txtNombrePaquete.requestFocus();
             return null;
@@ -209,7 +196,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El paquete debe incluir al menos una prenda");
             return null;
         }
-        double precio = Validador.leerDecimal(txtPrecioPaquete.getText());
+        double precio = leerDecimal(txtPrecioPaquete.getText());
         if (precio <= 0) {
             JOptionPane.showMessageDialog(this, "El precio promocional debe ser mayor que cero");
             txtPrecioPaquete.requestFocus();
@@ -219,13 +206,21 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
         PaqueteProm paquete = new PaqueteProm(txtCodPaquete.getText().trim().toUpperCase(),
                 txtNombrePaquete.getText().trim(), prendasElegidas(), serviciosElegidos(), precio);
         if (paquete.getPrecioPromocional() >= paquete.precioRegular()) {
-            JOptionPane.showMessageDialog(this, "El precio promocional (" + Validador.dinero(precio)
-                    + ") debe ser menor al precio regular de sus componentes (" + Validador.dinero(paquete.precioRegular()) + ")",
+            JOptionPane.showMessageDialog(this, "El precio promocional (" + "S/ " + Math.round(precio * 100) / 100.0
+                    + ") debe ser menor al precio regular de sus componentes (" + "S/ " + Math.round(paquete.precioRegular() * 100) / 100.0 + ")",
                     "Error", JOptionPane.ERROR_MESSAGE);
             txtPrecioPaquete.requestFocus();
             return null;
         }
         return paquete;
+    }
+
+    double leerDecimal(String texto) {
+        try {
+            return Double.parseDouble(texto.trim());
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -234,7 +229,6 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         tabServicios = new javax.swing.JTabbedPane();
         pnlServicios = new javax.swing.JPanel();
         lblCodServicio = new javax.swing.JLabel();
@@ -283,10 +277,6 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Servicios y Paquetes");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Servicios de acabado (estampado, bordado, empaque) y paquetes con precio cerrado");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -295,20 +285,12 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 925, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 925, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -718,7 +700,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
         if (gestionServicio.registrar(servicio)) {
             listarServicios();
             cargarListas();
-            limpiarServicio();
+              limpiarServicio();
             JOptionPane.showMessageDialog(this, "Servicio registrado correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo registrar: ya existe un servicio con el codigo " + servicio.getCodigo(),
@@ -765,7 +747,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
             if (gestionServicio.eliminar(codigo)) {
                 listarServicios();
                 cargarListas();
-                limpiarServicio();
+                  limpiarServicio();
                 JOptionPane.showMessageDialog(this, "Servicio eliminado");
             } else {
                 JOptionPane.showMessageDialog(this, "No se encontro el servicio a eliminar");
@@ -831,7 +813,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
         }
         if (gestionPaquete.actualizar(paquete)) {
             listarPaquetes();
-            limpiarPaquete();
+              limpiarPaquete();
             JOptionPane.showMessageDialog(this, "Paquete modificado correctamente");
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo modificar");
@@ -864,7 +846,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
 
     private void btnLimpiarPaqueteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarPaqueteActionPerformed
         // TODO add your handling code here:
-        limpiarPaquete();
+          limpiarPaquete();
     }//GEN-LAST:event_btnLimpiarPaqueteActionPerformed
 
     private void tblPaquetesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPaquetesMouseClicked
@@ -905,7 +887,7 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -933,7 +915,6 @@ public class frmServiciosPaquetes extends javax.swing.JFrame {
     private javax.swing.JButton btnRegistrarPaquete;
     private javax.swing.JButton btnRegistrarServicio;
     private javax.swing.JCheckBox chkAcabado;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblCodPaquete;
     private javax.swing.JLabel lblCodServicio;

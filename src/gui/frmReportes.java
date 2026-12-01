@@ -13,11 +13,10 @@ import gestion.GestionTela;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Fechas;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Gabriel Galvez
  */
 // Reportes para la toma de decisiones, calculados desde los arreglos de objetos (RF08).
 // Solo Administrador.
@@ -45,8 +44,8 @@ public class frmReportes extends javax.swing.JFrame {
         //Instanciamos
         gestionReporte = new GestionReporte(gestionPedido, gestionEmpleado, gestionTela, gestionInsumo);
         LocalDate hoy = LocalDate.now();
-        txtDesde.setText(Fechas.mostrar(hoy.minusDays(60)));
-        txtHasta.setText(Fechas.mostrar(hoy.plusDays(30)));
+        txtDesde.setText("" + hoy.minusDays(60));
+        txtHasta.setText("" + hoy.plusDays(30));
         generar();
     }
 
@@ -58,16 +57,16 @@ public class frmReportes extends javax.swing.JFrame {
         boolean usaFechas = tipo == 0 || tipo == 5;
         txtDesde.setEnabled(usaFechas);
         txtHasta.setEnabled(usaFechas);
-        LocalDate desde = Fechas.leer(txtDesde.getText());
-        LocalDate hasta = Fechas.leer(txtHasta.getText());
+        LocalDate desde = leerFecha(txtDesde.getText());
+        LocalDate hasta = leerFecha(txtHasta.getText());
         if (usaFechas) {
             if (desde == null) {
-                JOptionPane.showMessageDialog(this, "Ingrese la fecha Desde (dd/mm/aaaa)");
+                JOptionPane.showMessageDialog(this, "Ingrese la fecha Desde (aaaa-mm-dd)");
                 txtDesde.requestFocus();
                 return;
             }
             if (hasta == null || hasta.isBefore(desde)) {
-                JOptionPane.showMessageDialog(this, "Ingrese la fecha Hasta (dd/mm/aaaa), posterior a Desde");
+                JOptionPane.showMessageDialog(this, "Ingrese la fecha Hasta (aaaa-mm-dd), posterior a Desde");
                 txtHasta.requestFocus();
                 return;
             }
@@ -100,13 +99,21 @@ public class frmReportes extends javax.swing.JFrame {
         lblFilas.setText("Filas: " + (tabla.getTotalFilas() - 1) + " + total");
     }
 
+    //la fecha se escribe como 2026-12-20
+    LocalDate leerFecha(String texto) {
+        try {
+            return LocalDate.parse(texto.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         lblReporte = new javax.swing.JLabel();
         cboReporte = new javax.swing.JComboBox<>();
         lblDesde = new javax.swing.JLabel();
@@ -129,10 +136,6 @@ public class frmReportes extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Reportes Gerenciales");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Produccion, consumo y merma, stock minimo, productividad e ingresos");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -141,20 +144,12 @@ public class frmReportes extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1060, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1060, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -308,7 +303,7 @@ public class frmReportes extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -329,7 +324,6 @@ public class frmReportes extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnGenerar;
     private javax.swing.JComboBox<String> cboReporte;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblDescripcion;
     private javax.swing.JLabel lblDesde;

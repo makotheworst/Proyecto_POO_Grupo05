@@ -10,9 +10,10 @@ import interfaces.Facturable;
 
 /**
  *
- * @author Asus
+ * @author Marcelo Milla
  */
-// Detalles de pedido, puestos en historial
+// Pedido de produccion (RF05, RF06, RF07).
+// Compone sus detalles, sus paquetes y su historial en arreglos de objetos.
 public class Pedido implements Facturable {
 
 
@@ -49,7 +50,9 @@ public class Pedido implements Facturable {
         this.estado = EstadoPedido.REGISTRADO;
     }
 
+    // ------------------------------------------------------------------
     // Arreglos internos (se agrandan copiando a un arreglo mas grande)
+    // ------------------------------------------------------------------
     public void agregarDetalle(DetallePedido detalle) {
         if (totalDetalles == detalles.length) {
             DetallePedido[] nuevo = new DetallePedido[detalles.length * 2];
@@ -103,8 +106,10 @@ public class Pedido implements Facturable {
         totalHistorial++;
     }
 
-    // Estados
-    // Nombre del jefe de produccion, o "-" si aun no está asignado
+    // ------------------------------------------------------------------
+    // Estados (RF06)
+    // ------------------------------------------------------------------
+    // Nombre del jefe de produccion, o "-" si aun no se asigna.
     public String getNombreJefe() {
         if (jefeProduccion == null) {
             return "-";
@@ -112,12 +117,12 @@ public class Pedido implements Facturable {
         return jefeProduccion.getNombreCompleto();
     }
 
-    // Un pedido Entregado o Cancelado ya no puede cambiarse
+    // Un pedido Entregado o Cancelado ya no puede modificarse.
     public boolean estaCerrado() {
         return estado == EstadoPedido.ENTREGADO || estado == EstadoPedido.CANCELADO;
     }
 
-    // true si todavia no se corto la tela (la materia prima sigue definida)
+    // true si todavia no se corto la tela (la materia prima sigue comprometida).
     public boolean antesDelCorte() {
         return estado == EstadoPedido.REGISTRADO || estado == EstadoPedido.CONFIRMADO;
     }
@@ -135,7 +140,7 @@ public class Pedido implements Facturable {
         agregarHistorial(new HistorialEstado(nuevo, fecha, usuario, observacion));
     }
 
-    // Registra el estado inicial sin validar (lo usa el registro del pedido)
+    // Registra el estado inicial sin validar (lo usa el registro del pedido).
     public void iniciarHistorial(String usuario, LocalDate fecha) {
         agregarHistorial(new HistorialEstado(estado, fecha, usuario, "Pedido registrado"));
     }
@@ -149,7 +154,7 @@ public class Pedido implements Facturable {
         return null;
     }
 
-    // El pedido pasa por "En Acabado" si incluye estampado o bordado
+    // El pedido pasa por "En Acabado" si incluye estampado o bordado.
     public boolean incluyeAcabado() {
         for (int i = 0; i < totalServicios; i++) {
             if (servicios[i].isRequiereAcabado()) {
@@ -169,7 +174,9 @@ public class Pedido implements Facturable {
                 && !fechaDespacho.isAfter(fechaEntrega);
     }
 
-    // Cantidades y materia prima
+    // ------------------------------------------------------------------
+    // Cantidades y materia prima (RF05)
+    // ------------------------------------------------------------------
     public int prendasDeDetalle() {
         int total = 0;
         for (int i = 0; i < totalDetalles; i++) {
@@ -240,7 +247,7 @@ public class Pedido implements Facturable {
         return metros;
     }
 
-    // Unidades del insumo que necesita el pedido
+    // Unidades de un insumo que necesita el pedido.
     public int unidadesRequeridas(Insumo insumo) {
         int unidades = 0;
         for (int i = 0; i < totalDetalles; i++) {
@@ -252,7 +259,9 @@ public class Pedido implements Facturable {
         return unidades;
     }
 
-    // Cuenta
+    // ------------------------------------------------------------------
+    // Cuenta (RF07) - implementa Facturable
+    // ------------------------------------------------------------------
     public double subtotalPrendas() {
         double total = 0;
         for (int i = 0; i < totalDetalles; i++) {
@@ -261,12 +270,12 @@ public class Pedido implements Facturable {
         return total;
     }
 
-    // Polimorfismo
+    // Polimorfismo: el cliente decide su propio descuento.
     public double descuento() {
         return cliente.calcularDescuento(subtotalPrendas(), totalPrendas(), incluyeAcabado());
     }
 
-    // Los servicios se cobran por cada prenda suelta del pedido
+    // Los servicios se cobran por cada prenda suelta del pedido.
     public double subtotalServicios() {
         double total = 0;
         for (int i = 0; i < totalServicios; i++) {
@@ -325,6 +334,9 @@ public class Pedido implements Facturable {
         return total;
     }
 
+    // ------------------------------------------------------------------
+    // Getters y setters
+    // ------------------------------------------------------------------
     public int getNumero() {
         return numero;
     }

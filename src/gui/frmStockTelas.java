@@ -8,11 +8,10 @@ import clases.Tela;
 import gestion.GestionPedido;
 import gestion.GestionTela;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Validador;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Gabriel Galvez
  */
 // Consulta del stock de telas por tipo y color antes de registrar un pedido (RF10).
 public class frmStockTelas extends javax.swing.JFrame {
@@ -67,19 +66,19 @@ public class frmStockTelas extends javax.swing.JFrame {
         double totalReservado = 0;
         for (int i = 0; i < gestionTela.obtenerTotalTelas(); i++) {
             Tela x = gestionTela.obtenerTelas()[i];
-            if ((tipo.equals("Todos") || x.getTipo().equalsIgnoreCase(tipo))
-                    && (color.equals("Todos") || x.getColor().equalsIgnoreCase(color))) {
+            if ((tipo.equalsIgnoreCase("Todos") || x.getTipo().equalsIgnoreCase(tipo))
+                    && (color.equalsIgnoreCase("Todos") || x.getColor().equalsIgnoreCase(color))) {
                 // Reservado: tela de pedidos Registrados o Confirmados que aun no pasan por corte
                 double reservado = gestionPedido.metrosComprometidos(x, null);
                 Object[] fila = {
                     x.getCodigo(),
                     x.getTipo(),
                     x.getColor(),
-                    Validador.decimal(x.getMetrosStock()),
-                    Validador.decimal(reservado),
-                    Validador.decimal(x.getMetrosStock() - reservado),
-                    Validador.decimal(x.getMetrosMinimo()),
-                    Validador.dinero(x.getCostoPorMetro()),
+                    "" + Math.round(x.getMetrosStock() * 100) / 100.0,
+                    "" + Math.round(reservado * 100) / 100.0,
+                    "" + Math.round((x.getMetrosStock() - reservado) * 100) / 100.0,
+                    "" + Math.round(x.getMetrosMinimo() * 100) / 100.0,
+                    "S/ " + Math.round(x.getCostoPorMetro() * 100) / 100.0,
                     x.getSituacionStock()
                 };
                 modelo.addRow(fila);
@@ -87,8 +86,8 @@ public class frmStockTelas extends javax.swing.JFrame {
                 totalReservado += reservado;
             }
         }
-        Object[] total = {"TOTAL", "", "", Validador.decimal(totalStock), Validador.decimal(totalReservado),
-            Validador.decimal(totalStock - totalReservado), "", "", ""};
+        Object[] total = {"TOTAL", "", "", "" + Math.round(totalStock * 100) / 100.0, "" + Math.round(totalReservado * 100) / 100.0,
+            "" + Math.round((totalStock - totalReservado) * 100) / 100.0, "", "", ""};
         modelo.addRow(total);
     }
 
@@ -98,7 +97,6 @@ public class frmStockTelas extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         lblTipo = new javax.swing.JLabel();
         cboTipo = new javax.swing.JComboBox<>();
         lblColor = new javax.swing.JLabel();
@@ -106,7 +104,6 @@ public class frmStockTelas extends javax.swing.JFrame {
         btnConsultar = new javax.swing.JButton();
         scrStock = new javax.swing.JScrollPane();
         tblStock = new javax.swing.JTable();
-        lblNota = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Consulta de Stock de Telas");
@@ -118,10 +115,6 @@ public class frmStockTelas extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Stock de Telas");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Consulte por tipo y color la tela disponible antes de registrar un pedido");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -130,20 +123,12 @@ public class frmStockTelas extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 940, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 940, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -171,10 +156,6 @@ public class frmStockTelas extends javax.swing.JFrame {
         });
 
         scrStock.setViewportView(tblStock);
-
-        lblNota.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
-        lblNota.setForeground(new java.awt.Color(110, 110, 110));
-        lblNota.setText("Disponible = stock - tela reservada por pedidos Registrados o Confirmados (se descuenta del stock al iniciar el corte).");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -208,10 +189,6 @@ public class frmStockTelas extends javax.swing.JFrame {
                 .addGap(15, 15, 15)
                 .addComponent(scrStock, javax.swing.GroupLayout.PREFERRED_SIZE, 950, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addComponent(lblNota, javax.swing.GroupLayout.PREFERRED_SIZE, 950, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -242,10 +219,6 @@ public class frmStockTelas extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(112, 112, 112)
                 .addComponent(scrStock, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(448, 448, 448)
-                .addComponent(lblNota, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -283,7 +256,7 @@ public class frmStockTelas extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -304,10 +277,8 @@ public class frmStockTelas extends javax.swing.JFrame {
     private javax.swing.JButton btnConsultar;
     private javax.swing.JComboBox<String> cboColor;
     private javax.swing.JComboBox<String> cboTipo;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblColor;
-    private javax.swing.JLabel lblNota;
     private javax.swing.JLabel lblTipo;
     private javax.swing.JPanel pnlCab;
     private javax.swing.JScrollPane scrStock;

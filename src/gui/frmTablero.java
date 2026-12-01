@@ -4,16 +4,14 @@
  */
 package gui;
 
-import clases.EstadoPedido;
 import clases.Pedido;
 import gestion.GestionPedido;
 import java.time.LocalDate;
 import javax.swing.table.DefaultTableModel;
-import utilitario.Fechas;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Gabriel Galvez
  */
 // Tablero con los pedidos activos agrupados por etapa de produccion y su fecha de entrega (RF10).
 public class frmTablero extends javax.swing.JFrame {
@@ -34,8 +32,8 @@ public class frmTablero extends javax.swing.JFrame {
 
     // Cada columna es una etapa y cada celda un pedido con su fecha de entrega
     void listarTablero() {
-        EstadoPedido[] etapas = {EstadoPedido.REGISTRADO, EstadoPedido.CONFIRMADO, EstadoPedido.EN_CORTE,
-            EstadoPedido.EN_CONFECCION, EstadoPedido.EN_ACABADO, EstadoPedido.CONTROL_CALIDAD, EstadoPedido.LISTO_DESPACHO};
+        String[] etapas = {"REGISTRADO", "CONFIRMADO", "EN_CORTE",
+            "EN_CONFECCION", "EN_ACABADO", "CONTROL_CALIDAD", "LISTO_DESPACHO"};
         LocalDate hoy = LocalDate.now();
 
         modelo = new DefaultTableModel();
@@ -44,7 +42,7 @@ public class frmTablero extends javax.swing.JFrame {
         String resumen = "";
         for (int i = 0; i < etapas.length; i++) {
             modelo.addColumn(etapas[i].toString());
-            columnas[i] = gestionPedido.pedidosEnEstados(new EstadoPedido[]{etapas[i]});
+            columnas[i] = gestionPedido.pedidosEnEstados(new String[]{etapas[i]});
             if (columnas[i].length > maximo) {
                 maximo = columnas[i].length;
             }
@@ -56,24 +54,21 @@ public class frmTablero extends javax.swing.JFrame {
             for (int c = 0; c < etapas.length; c++) {
                 if (fila < columnas[c].length) {
                     Pedido p = columnas[c][fila];
-                    int dias = Fechas.diasEntre(hoy, p.getFechaEntrega());
+                    int dias = (int) (p.getFechaEntrega().toEpochDay() - hoy.toEpochDay());
                     String alerta = "";
                     if (dias < 0) {
                         alerta = " VENCIDO";
                     } else if (dias <= 3) {
                         alerta = " (!)";
                     }
-                    datos[c] = "<html><b>N° " + p.getNumero() + "</b> " + p.getCliente().getNombre()
-                            + "<br>" + p.totalPrendas() + " prendas - entrega " + Fechas.mostrar(p.getFechaEntrega())
-                            + "<font color='red'>" + alerta + "</font></html>";
+                    datos[c] = "N° " + p.getNumero() + " - " + p.totalPrendas() + " prendas" + alerta;
                 }
             }
             modelo.addRow(datos);
         }
         tblTablero.setModel(modelo);
-        tblTablero.setRowHeight(90);
         lblResumen.setText(resumen);
-        lblActualizado.setText("Actualizado: " + Fechas.mostrar(hoy) + "   (!) = entrega en 3 dias o menos");
+        lblActualizado.setText("Actualizado: " + hoy + "   (!) = entrega en 3 dias o menos");
     }
 
     @SuppressWarnings("unchecked")
@@ -82,7 +77,6 @@ public class frmTablero extends javax.swing.JFrame {
 
         pnlCab = new javax.swing.JPanel();
         lblCabTitulo = new javax.swing.JLabel();
-        lblCabSub = new javax.swing.JLabel();
         btnActualizar = new javax.swing.JButton();
         lblActualizado = new javax.swing.JLabel();
         scrTablero = new javax.swing.JScrollPane();
@@ -99,10 +93,6 @@ public class frmTablero extends javax.swing.JFrame {
         lblCabTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblCabTitulo.setText("Tablero de Pedidos Activos");
 
-        lblCabSub.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        lblCabSub.setForeground(new java.awt.Color(255, 255, 255));
-        lblCabSub.setText("Pedidos agrupados por etapa de produccion con su fecha de entrega");
-
         javax.swing.GroupLayout pnlCabLayout = new javax.swing.GroupLayout(pnlCab);
         pnlCab.setLayout(pnlCabLayout);
         pnlCabLayout.setHorizontalGroup(
@@ -111,20 +101,12 @@ public class frmTablero extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 1220, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 1220, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
         );
         pnlCabLayout.setVerticalGroup(
             pnlCabLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabLayout.createSequentialGroup()
                 .addGap(6, 6, 6)
                 .addComponent(lblCabTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
-            .addGroup(pnlCabLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addComponent(lblCabSub, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
 
@@ -210,7 +192,7 @@ public class frmTablero extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
@@ -230,7 +212,6 @@ public class frmTablero extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnActualizar;
     private javax.swing.JLabel lblActualizado;
-    private javax.swing.JLabel lblCabSub;
     private javax.swing.JLabel lblCabTitulo;
     private javax.swing.JLabel lblResumen;
     private javax.swing.JPanel pnlCab;

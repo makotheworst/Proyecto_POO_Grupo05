@@ -2,18 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
+package gui;
 
 import clases.EjecutivoVentas;
 import clases.Empleado;
 import clases.JefeProduccion;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
-import utilitario.Fechas;
 
 /**
  *
- * @author Grupo POO 2026-2
+ * @author Gabriel Galvez
  */
 // Menu principal. Muestra solo el panel de opciones del rol del usuario (RF09).
 public class frmPrincipal extends javax.swing.JFrame {
@@ -31,20 +30,20 @@ public class frmPrincipal extends javax.swing.JFrame {
         this.login = login;
         this.empleado = empleado;
         lblMenuTitulo.setText("Bienvenido(a), " + empleado.getNombreCompleto());
-        lblMenuSub.setText("Rol: " + empleado.getRol() + "   |   Fecha: " + Fechas.mostrar(LocalDate.now()));
+        lblMenuSub.setText("Rol: " + empleado.getRol() + "   |   Fecha: " + LocalDate.now());
         cargarPermisos();
     }
 
     private void cargarPermisos() {
-        if (empleado.getRol().equals("Administrador")) {
+        if (empleado.getRol().equalsIgnoreCase("Administrador")) {
             pnlAdmin.setVisible(true);
             pnlVentas.setVisible(false);
             pnlProduccion.setVisible(false);
-        } else if (empleado.getRol().equals("Ejecutivo de Ventas")) {
+        } else if (empleado.getRol().equalsIgnoreCase("Ejecutivo de Ventas")) {
             pnlAdmin.setVisible(false);
             pnlVentas.setVisible(true);
             pnlProduccion.setVisible(false);
-        } else if (empleado.getRol().equals("Jefe de Produccion")) {
+        } else if (empleado.getRol().equalsIgnoreCase("Jefe de Produccion")) {
             pnlAdmin.setVisible(false);
             pnlVentas.setVisible(false);
             pnlProduccion.setVisible(true);
@@ -513,7 +512,7 @@ public class frmPrincipal extends javax.swing.JFrame {
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
+                if ("Nimbus".equalsIgnoreCase(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
                 }
