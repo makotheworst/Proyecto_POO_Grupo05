@@ -9,13 +9,9 @@ import gui.frmLogin;
 public class ProyectoFinalPOO {
 
     public static void main(String[] args) {
-<<<<<<< HEAD
         //abre la ventana de ingreso al sistema
         frmLogin login = new frmLogin();
         login.setLocationRelativeTo(null);
         login.setVisible(true);
-=======
-        System.out.println("Print(Hello world)");
->>>>>>> 8f359273333a082f2fb996b7c12c4c06b351f968
     }
 }
